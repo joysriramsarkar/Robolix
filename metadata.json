@@ -1,0 +1,6 @@
+{
+  "name": "রোবোটিক্স ল্যাব",
+  "description": "শুরু থেকে অ্যাডভান্সড পর্যন্ত বাংলায় রোবোটিক্স শেখা, সিমুলেশন, সার্কিট ক্যালকুলেটর, প্রোজেক্ট ও কুইজ ল্যাব।",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
