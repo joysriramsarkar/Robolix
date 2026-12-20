@@ -1,0 +1,130 @@
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <div class="brand-mark">R</div>
+      <div>
+        <div class="brand-name">RoboGuru <span>ল্যাব</span></div>
+        <div class="brand-sub">কনস্ট্রাক্টা · রোবোট বিল্ডার</div>
+      </div>
+    </a>
+    <nav class="topnav">
+      <a href="constructa.html" class="on">কনস্ট্রাক্টা</a>
+      <a href="blocks-sim.html">ব্লক-সিম</a>
+      <a href="rocksi.html">রক্সি</a>
+    </nav>
+    <div class="top-actions">
+      <button class="btn btn-ghost btn-icon" id="btnUndo" title="আন্ডু (Ctrl+Z)">↶</button>
+      <button class="btn btn-ghost btn-icon" id="btnRedo" title="রিডু (Ctrl+Y)">↷</button>
+      <button class="btn btn-ghost btn-sm" id="btnSave">সেভ</button>
+      <button class="btn btn-ghost btn-sm" id="btnExport">এক্সপোর্ট</button>
+      <button class="btn btn-ghost btn-sm" id="btnImportJson">ইমপোর্ট</button>
+      <button class="btn btn-primary btn-sm" id="btnHelp">সাহায্য</button>
+    </div>
+  </header>
+  <div class="main">
+    <aside class="panel panel-left">
+      <div class="panel-head">
+        <h2>পার্টস লাইব্রেরি</h2>
+        <p>পার্টে ক্লিক করে দৃশ্যে যোগ করুন</p>
+      </div>
+      <div class="panel-body" id="palette">
+        <div class="palette-group">
+          <div class="palette-title">◆ মৌলিক আকৃতি · Basic shapes</div>
+          <div class="palette-grid" id="grpBasic"></div>
+        </div>
+        <div class="palette-group">
+          <div class="palette-title">◆ যান্ত্রিক পার্টস · Mechanical</div>
+          <div class="palette-grid" id="grpMech"></div>
+        </div>
+        <div class="palette-group">
+          <div class="palette-title">◆ স্টার্টার প্রজেক্ট</div>
+          <div class="palette-grid" id="grpStarter"></div>
+        </div>
+        <div class="palette-group">
+          <div class="palette-title">◆ আমার পার্টস · My parts</div>
+          <div class="palette-grid" id="grpMine"></div>
+          <div class="dropzone" id="dropImport">
+            ফাইল টেনে আনুন বা ক্লিক করুন<br>
+            <b style="color:var(--teal-d)">STL</b> 3D মডেল ইমপোর্ট
+          </div>
+          <input type="file" id="fileSTL" accept=".stl" hidden>
+        </div>
+      </div>
+    </aside>
+    <div class="viewport" id="viewport">
+      <canvas id="canvas"></canvas>
+      <div class="vp-tools">
+        <button class="tool on" id="toolSelect" title="নির্বাচন">▣</button>
+        <button class="tool" id="toolGrid" title="গ্রিড স্ন্যাপ">#</button>
+        <button class="tool" id="toolAxes" title="অক্ষ">✛</button>
+        <button class="tool" id="toolFrame" title="সব দেখাও (F)">⛶</button>
+      </div>
+      <div class="vp-badge">
+        <div class="seg" id="segView">
+          <button class="on" data-view="persp">3D</button>
+          <button data-view="top">উপরে</button>
+          <button data-view="front">সামনে</button>
+        </div>
+      </div>
+      <div class="vp-hint" id="vpHint">
+        পার্ট ক্লিক বা টেনে যোগ করুন · অবজেক্ট টেনে সরান (<span class="kbd">Shift</span> = মাটির সমতলে) · ডান-ড্র্যাগ = প্যান · স্ক্রল = জুম · <span class="kbd">F</span> = ফ্রেম
+      </div>
+    </div>
+    <aside class="panel panel-right">
+      <div class="panel-head">
+        <h2>বৈশিষ্ট্য · Properties</h2>
+        <p id="selName">কোনো অবজেক্ট নির্বাচিত নেই</p>
+      </div>
+      <div class="panel-body">
+        <div id="propsEmpty" class="empty">
+          <div class="big">⬢</div>
+          দৃশ্যে কোনো অবজেক্ট ক্লিক করুন<br>অথবা বাঁ প্যানেল থেকে পার্ট যোগ করুন
+        </div>
+        <div id="props" class="props" style="display:none">
+          <div class="section-label">অবস্থান · Position</div>
+          <div class="prop-row"><label>X</label><div class="field"><input type="number" id="pX" step="0.5"><span class="unit">cm</span></div></div>
+          <div class="prop-row"><label>Y</label><div class="field"><input type="number" id="pY" step="0.5"><span class="unit">cm</span></div></div>
+          <div class="prop-row"><label>Z</label><div class="field"><input type="number" id="pZ" step="0.5"><span class="unit">cm</span></div></div>
+          <div class="section-label">ঘূর্ণন · Rotation</div>
+          <div class="prop-row"><label>RX</label><div class="field"><input type="number" id="rX" step="5"><span class="unit">°</span></div></div>
+          <div class="prop-row"><label>RY</label><div class="field"><input type="number" id="rY" step="5"><span class="unit">°</span></div></div>
+          <div class="prop-row"><label>RZ</label><div class="field"><input type="number" id="rZ" step="5"><span class="unit">°</span></div></div>
+          <div class="section-label">মাপ · Size</div>
+          <div class="prop-row"><label>W</label><div class="field"><input type="number" id="sX" step="0.5" min="0.2"><span class="unit">cm</span></div></div>
+          <div class="prop-row"><label>H</label><div class="field"><input type="number" id="sY" step="0.5" min="0.2"><span class="unit">cm</span></div></div>
+          <div class="prop-row"><label>D</label><div class="field"><input type="number" id="sZ" step="0.5" min="0.2"><span class="unit">cm</span></div></div>
+          <div class="section-label">রং · Color</div>
+          <div class="swatches" id="swatches"></div>
+          <div class="hr"></div>
+          <div class="prop-row">
+            <button class="btn btn-soft btn-sm" id="btnDup" style="flex:1">ডুপ্লিকেট</button>
+            <button class="btn btn-danger btn-sm" id="btnDel" style="flex:1">ডিলিট</button>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <div class="section-label">দৃশ্যের তালিকা · Scene</div>
+        <div id="sceneTree"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal-veil" id="helpModal">
+  <div class="modal">
+    <h3>কনস্ট্রাক্টা — কীভাবে ব্যবহার করবেন</h3>
+    <p class="sub">নিজের রোবোট বানান — ছোট ছোট পার্টস জোড়া লাগিয়ে।</p>
+    <div class="tour-steps">
+      <div class="tour-step"><div class="tour-num">1</div><div><b>পার্ট যোগ করুন</b> — বাঁ প্যানেলের যেকোনো পার্টে ক্লিক করুন; পার্ট মাঝখানে আসবে।</div></div>
+      <div class="tour-step"><div class="tour-num">2</div><div><b>সরান</b> — অবজেক্টে ধরে টেনে সরান; দূরত্ব একই থাকে (বড়ো-ছোটো দেখাবে না)। <span class="kbd">Shift</span> ধরে টানলে মাটির সমতলে সরবে। ডান প্যানেলে সঠিক মান দিন।</div></div>
+      <div class="tour-step"><div class="tour-num">3</div><div><b>ক্যামেরা</b> — খালি জায়গায় টেনে ঘোরান · ডান-বোতামে টেনে প্যান · স্ক্রলে জুম · <span class="kbd">F</span> চাপলে সব দেখাবে।</div></div>
+      <div class="tour-step"><div class="tour-num">4</div><div><b>স্টার্টার প্রজেক্ট</b> — প্রস্তুত রোবোট (ডিফ-ড্রাইভ, আর্ম, রোভার) এক ক্লিকে লোড করুন, তারপর নিজের মতো বদলান।</div></div>
+      <div class="tour-step"><div class="tour-num">5</div><div><b>STL ইমপোর্ট</b> — নিজের 3D মডেল (STL) টেনে এনে দৃশ্যে বসান। সব কিছু ব্রাউজারেই সেভ থাকে।</div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btnClearAll">দৃশ্য খালি করুন</button>
+      <button class="btn btn-primary" id="btnHelpClose">শুরু করি!</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>

@@ -1,0 +1,1736 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>রক্সি — রোবোট আর্ম সিমুলেটর | RoboGuru ল্যাব</title>
+<style>
+/* RoboGuru Labs — Quiet Robotics Design System */
+:root{
+  --bg:#FAFAF9; --bg2:#F5F5F4; --surface:#FFFFFF; --ink:#1C1917; --ink2:#57534E;
+  --muted:#78716C; --line:#E7E5E4; --line2:#D6D3D1;
+  --teal:#0D9488; --teal-d:#0F766E; --teal-l:#CCFBF1; --teal-ll:#F0FDFA;
+  --amber:#D97706; --amber-l:#FEF3C7; --rose:#E11D48; --rose-l:#FFE4E6;
+  --sky:#0284C7; --sky-l:#E0F2FE; --violet:#7C3AED; --violet-l:#EDE9FE;
+  --green:#16A34A; --green-l:#DCFCE7; --slate:#475569; --slate-l:#F1F5F9;
+  --r-s:8px; --r-m:12px; --r-l:16px; --r-xl:22px;
+  --sh-1:0 1px 2px rgba(28,25,23,.05),0 1px 3px rgba(28,25,23,.06);
+  --sh-2:0 4px 12px rgba(28,25,23,.07),0 2px 4px rgba(28,25,23,.05);
+  --sh-3:0 12px 32px rgba(28,25,23,.11),0 4px 8px rgba(28,25,23,.06);
+  --font:"Hind Siliguri","Noto Sans Bengali",ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--ink);
+  font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  overflow:hidden;user-select:none;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:13px;color:var(--ink)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  height:56px;display:flex;align-items:center;gap:14px;padding:0 18px;
+  background:var(--surface);border-bottom:1px solid var(--line);
+  position:relative;z-index:40;flex:0 0 auto;
+}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand-mark{
+  width:32px;height:32px;border-radius:10px;background:var(--teal);
+  display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;
+  box-shadow:0 2px 6px rgba(13,148,136,.35);
+}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.2px}
+.brand-name span{color:var(--teal)}
+.brand-sub{font-size:11.5px;color:var(--muted);margin-top:-3px}
+.topnav{display:flex;gap:4px;margin-left:8px}
+.topnav a{
+  padding:7px 13px;border-radius:999px;font-size:13px;font-weight:500;
+  color:var(--ink2);text-decoration:none;transition:.18s;
+}
+.topnav a:hover{background:var(--bg2);color:var(--ink)}
+.topnav a.on{background:var(--ink);color:#fff}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:11px;
+  font-size:13px;font-weight:600;transition:.16s;white-space:nowrap;line-height:1;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(13,148,136,.3)}
+.btn-primary:hover{background:var(--teal-d)}
+.btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line2)}
+.btn-ghost:hover{background:var(--bg2)}
+.btn-soft{background:var(--teal-ll);color:var(--teal-d)}
+.btn-soft:hover{background:var(--teal-l)}
+.btn-danger{background:var(--rose-l);color:var(--rose)}
+.btn-danger:hover{background:#FFC9D2}
+.btn-icon{width:34px;height:34px;padding:0;justify-content:center;border-radius:10px}
+.btn-sm{padding:6px 11px;font-size:12px;border-radius:9px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* ---------- Layout ---------- */
+.app{display:flex;flex-direction:column;height:100vh}
+.main{flex:1;display:flex;min-height:0}
+.panel{
+  background:var(--surface);display:flex;flex-direction:column;min-height:0;
+}
+.panel-left{width:272px;border-right:1px solid var(--line)}
+.panel-right{width:320px;border-left:1px solid var(--line)}
+.panel-head{
+  padding:13px 16px 10px;border-bottom:1px solid var(--line);flex:0 0 auto;
+}
+.panel-head h2{font-size:13.5px;font-weight:700;letter-spacing:.1px}
+.panel-head p{font-size:11.5px;color:var(--muted);margin-top:2px}
+.panel-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px}
+.viewport{flex:1;position:relative;min-width:0;background:
+  radial-gradient(1200px 600px at 50% -10%,#FFFFFF 0%,var(--bg) 55%)}
+.viewport canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+
+/* ---------- Cards & chips ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:16px}
+.card:hover{box-shadow:var(--sh-2)}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+  background:var(--bg2);font-size:12px;font-weight:500;color:var(--ink2);
+}
+.chip.teal{background:var(--teal-l);color:var(--teal-d)}
+.chip.amber{background:var(--amber-l);color:var(--amber)}
+.kbd{
+  display:inline-block;padding:1px 7px;border-radius:6px;background:var(--surface);
+  border:1px solid var(--line2);border-bottom-width:2px;font-family:var(--mono);
+  font-size:11px;color:var(--ink2);
+}
+
+/* ---------- Parts palette (Constructa) ---------- */
+.palette-group{margin-bottom:14px}
+.palette-title{
+  display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:8px;
+}
+.palette-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.part-card{
+  border:1px solid var(--line);border-radius:var(--r-m);padding:10px 8px 8px;
+  background:var(--surface);text-align:center;transition:.15s;cursor:grab;
+}
+.part-card:hover{border-color:var(--teal);box-shadow:0 2px 10px rgba(13,148,136,.14);transform:translateY(-1px)}
+.part-card:active{cursor:grabbing;transform:scale(.97)}
+.part-thumb{
+  width:46px;height:38px;margin:0 auto 6px;border-radius:9px;background:var(--bg2);
+  display:grid;place-items:center;
+}
+.part-name{font-size:11.5px;font-weight:600;color:var(--ink2);line-height:1.25}
+.dropzone{
+  border:1.5px dashed var(--line2);border-radius:var(--r-m);padding:16px 12px;
+  text-align:center;color:var(--muted);font-size:12px;transition:.15s;cursor:pointer;
+}
+.dropzone:hover,.dropzone.over{border-color:var(--teal);background:var(--teal-ll);color:var(--teal-d)}
+
+/* ---------- Viewport overlays ---------- */
+.vp-hint{
+  position:absolute;left:50%;bottom:18px;transform:translateX(-50%);
+  background:rgba(28,25,23,.78);color:#F5F5F4;font-size:12px;padding:8px 16px;
+  border-radius:999px;backdrop-filter:blur(8px);white-space:nowrap;pointer-events:none;
+  transition:opacity .4s;z-index:5;
+}
+.vp-tools{
+  position:absolute;top:14px;left:14px;display:flex;flex-direction:column;gap:8px;z-index:6;
+}
+.vp-tools .tool{
+  width:38px;height:38px;border-radius:12px;background:var(--surface);border:1px solid var(--line);
+  display:grid;place-items:center;box-shadow:var(--sh-1);transition:.15s;color:var(--ink2);
+}
+.vp-tools .tool:hover{color:var(--teal);border-color:var(--teal)}
+.vp-tools .tool.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.vp-badge{
+  position:absolute;top:14px;right:14px;display:flex;gap:8px;z-index:6;
+}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:3px;box-shadow:var(--sh-1)}
+.seg button{padding:6px 13px;border-radius:8px;font-size:12px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--ink);color:#fff}
+
+/* selection floating toolbar */
+.seltools{
+  position:absolute;display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);
+  border-radius:12px;padding:5px;box-shadow:var(--sh-3);z-index:20;transform:translate(-50%,-120%);
+}
+.seltools button{
+  width:31px;height:31px;border-radius:8px;display:grid;place-items:center;color:var(--ink2);font-size:13px;
+}
+.seltools button:hover{background:var(--bg2);color:var(--ink)}
+.seltools button.del:hover{background:var(--rose-l);color:var(--rose)}
+.seltools .sep{width:1px;background:var(--line);margin:4px 2px}
+
+/* ---------- Properties sheet ---------- */
+.props{display:flex;flex-direction:column;gap:10px}
+.prop-row{display:flex;gap:8px;align-items:center}
+.prop-row label{font-size:11px;font-weight:600;color:var(--muted);width:52px;flex:0 0 auto}
+.field{
+  flex:1;display:flex;align-items:center;gap:5px;background:var(--bg2);border-radius:9px;
+  padding:6px 9px;border:1px solid transparent;transition:.15s;min-width:0;
+}
+.field:focus-within{border-color:var(--teal);background:var(--surface)}
+.field input,.field select{
+  width:100%;border:none;background:transparent;outline:none;font-size:12.5px;
+  font-weight:600;min-width:0;
+}
+.field .unit{font-size:10px;color:var(--muted);font-weight:600;flex:0 0 auto}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.swatch{width:26px;height:26px;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:.12s}
+.swatch:hover{transform:scale(1.12)}
+.swatch.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
+
+/* ---------- Blocks (programming) ---------- */
+.toolbox-cats{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.cat-chip{
+  padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:600;
+  background:var(--bg2);color:var(--ink2);transition:.14s;
+}
+.cat-chip:hover{background:var(--line)}
+.cat-chip.on{background:var(--ink);color:#fff}
+.tblock{
+  border-radius:11px;padding:9px 12px;margin-bottom:7px;font-size:12.5px;font-weight:600;
+  color:#fff;cursor:grab;transition:.14s;display:flex;align-items:center;gap:8px;
+  box-shadow:0 1px 3px rgba(28,25,23,.18);
+}
+.tblock:hover{transform:translateX(3px);filter:brightness(1.06)}
+.tblock:active{cursor:grabbing}
+.workspace-wrap{position:relative;overflow:hidden;display:flex;flex-direction:column}
+.workspace{
+  flex:1;overflow-y:auto;padding:16px 18px 120px;display:flex;flex-direction:column;gap:6px;
+}
+.block{
+  border-radius:12px;padding:10px 12px;color:#fff;font-size:13px;font-weight:600;
+  box-shadow:0 2px 5px rgba(28,25,23,.16);position:relative;transition:box-shadow .15s;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.3;
+}
+.block .b-actions{margin-left:auto;display:flex;gap:3px;opacity:0;transition:.15s}
+.block:hover .b-actions{opacity:1}
+.block .b-actions button{
+  width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.22);
+  color:#fff;display:grid;place-items:center;font-size:11px;
+}
+.block .b-actions button:hover{background:rgba(255,255,255,.38)}
+.block.dragging{opacity:.35}
+.block.ghost{
+  position:fixed;z-index:999;pointer-events:none;transform:rotate(1.5deg) scale(1.02);
+  box-shadow:var(--sh-3);opacity:.95;
+}
+.slot-num{
+  background:rgba(255,255,255,.25);border-radius:7px;padding:2px 7px;font-size:12px;
+  font-family:var(--mono);border:1.5px solid rgba(255,255,255,.4);
+}
+.slot-num input{
+  width:52px;background:transparent;border:none;outline:none;color:#fff;
+  font-family:var(--mono);font-size:12px;font-weight:700;text-align:center;
+}
+.slot-sel{
+  background:rgba(255,255,255,.25);border-radius:7px;border:1.5px solid rgba(255,255,255,.4);
+  padding:2px 5px;color:#fff;font-size:12px;font-weight:700;outline:none;
+}
+.slot-sel option{color:var(--ink)}
+.c-block{border-radius:12px;display:flex;flex-direction:column;gap:0}
+.c-head{border-radius:12px 12px 0 0}
+.c-body{
+  margin-left:14px;padding:8px 8px 8px 12px;display:flex;flex-direction:column;gap:6px;
+  border-left:4px solid rgba(255,255,255,.5);min-height:26px;
+  background:rgba(0,0,0,.10);border-radius:0 0 10px 10px;
+}
+.c-foot{
+  height:16px;border-radius:0 0 12px 12px;opacity:.92;
+}
+.insert-line{
+  height:5px;border-radius:3px;background:var(--teal);margin:1px 6px;
+  box-shadow:0 0 8px rgba(13,148,136,.5);
+}
+.drop-hint{outline:2px dashed var(--teal);outline-offset:2px;border-radius:12px}
+
+/* block colors */
+.b-move{background:#0E7490} .b-sense{background:#0369A1} .b-logic{background:#7C3AED}
+.b-loop{background:#B45309} .b-var{background:#BE185D} .b-util{background:#475569}
+.b-grip{background:#15803D} .b-arm{background:#0F766E}
+
+/* ---------- Code & telemetry ---------- */
+.code-pane{
+  background:#1C1917;color:#E7E5E4;border-radius:var(--r-m);padding:13px;
+  font-family:var(--mono);font-size:11.5px;line-height:1.65;overflow:auto;
+  flex:1;min-height:0;user-select:text;white-space:pre;
+}
+.telemetry{
+  background:#111827;color:#A7F3D0;border-radius:var(--r-m);padding:11px 13px;
+  font-family:var(--mono);font-size:11px;line-height:1.7;overflow-y:auto;height:132px;flex:0 0 auto;
+}
+.telemetry .t-h{color:#6EE7B7;font-weight:700}
+.tabs{display:flex;gap:3px;background:var(--bg2);padding:3px;border-radius:11px}
+.tabs button{padding:6px 13px;border-radius:8px;font-size:12px;font-weight:600;color:var(--muted)}
+.tabs button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
+
+/* ---------- Modals & toasts ---------- */
+.modal-veil{
+  position:fixed;inset:0;background:rgba(28,25,23,.45);backdrop-filter:blur(6px);
+  display:grid;place-items:center;z-index:100;opacity:0;pointer-events:none;transition:.22s;
+}
+.modal-veil.show{opacity:1;pointer-events:auto}
+.modal{
+  width:min(620px,92vw);max-height:84vh;overflow-y:auto;background:var(--surface);
+  border-radius:var(--r-xl);padding:26px 28px;box-shadow:var(--sh-3);
+  transform:translateY(14px) scale(.98);transition:.22s;
+}
+.modal-veil.show .modal{transform:none}
+.modal h3{font-size:19px;font-weight:700;letter-spacing:-.2px;margin-bottom:6px}
+.modal .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.tour-steps{display:flex;flex-direction:column;gap:10px}
+.tour-step{display:flex;gap:12px;align-items:flex-start;padding:11px 13px;border-radius:var(--r-m);background:var(--bg2)}
+.tour-num{
+  width:26px;height:26px;flex:0 0 auto;border-radius:999px;background:var(--teal);color:#fff;
+  display:grid;place-items:center;font-size:12px;font-weight:700;
+}
+.toast-wrap{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{
+  background:var(--ink);color:#FAFAF9;font-size:13px;font-weight:500;
+  padding:10px 18px;border-radius:12px;box-shadow:var(--sh-3);
+  animation:toastIn .25s ease;display:flex;gap:9px;align-items:center;
+}
+.toast.ok::before{content:"✓";color:#5EEAD4;font-weight:800}
+.toast.err::before{content:"!";color:#FDA4AF;font-weight:800}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+
+/* ---------- Hub (index) ---------- */
+.hub{overflow-y:auto;height:100vh;user-select:text}
+.hub-hero{
+  max-width:1080px;margin:0 auto;padding:64px 28px 30px;text-align:center;
+}
+.hub-hero h1{font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:-1px;line-height:1.2}
+.hub-hero h1 span{color:var(--teal)}
+.hub-hero p{max-width:560px;margin:16px auto 0;color:var(--ink2);font-size:16px}
+.hub-grid{
+  max-width:1080px;margin:26px auto 0;padding:0 28px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;
+}
+.lab-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);
+  overflow:hidden;text-decoration:none;color:inherit;transition:.2s;display:flex;flex-direction:column;
+}
+.lab-card:hover{transform:translateY(-5px);box-shadow:var(--sh-3);border-color:var(--line2)}
+.lab-art{height:168px;display:grid;place-items:center;position:relative;overflow:hidden}
+.lab-body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.lab-body h2{font-size:19px;font-weight:700;display:flex;align-items:center;gap:9px}
+.lab-body p{color:var(--ink2);font-size:13.5px;line-height:1.6}
+.lab-feats{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.lab-feats div{font-size:12.5px;color:var(--ink2);display:flex;gap:8px;align-items:center}
+.lab-feats div::before{content:"◆";color:var(--teal);font-size:8px}
+.lab-cta{
+  margin-top:auto;display:flex;align-items:center;justify-content:space-between;
+  padding-top:14px;border-top:1px solid var(--line);font-weight:700;font-size:13.5px;color:var(--teal-d);
+}
+.hub-foot{
+  max-width:1080px;margin:44px auto 0;padding:26px 28px 48px;color:var(--muted);font-size:12.5px;
+  border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.hub-foot a{color:var(--teal-d);text-decoration:none}
+
+/* ---------- Arm panel (Rocksi) ---------- */
+.joint-row{display:flex;flex-direction:column;gap:5px;margin-bottom:11px}
+.joint-top{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.joint-top b{font-weight:700}
+.joint-top span{font-family:var(--mono);font-size:11.5px;color:var(--teal-d);font-weight:700}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;
+  background:var(--line);outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:17px;height:17px;border-radius:50%;
+  background:var(--teal);border:3px solid #fff;box-shadow:0 1px 5px rgba(13,148,136,.45);cursor:pointer;
+}
+.pose-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.pose-cell{
+  background:var(--bg2);border-radius:9px;padding:7px 8px;text-align:center;
+}
+.pose-cell .v{font-family:var(--mono);font-size:12px;font-weight:700}
+.pose-cell .l{font-size:9.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+
+/* runbar */
+.runbar{
+  display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--surface);
+  border-top:1px solid var(--line);flex:0 0 auto;
+}
+.run-status{
+  display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--muted);
+  margin-left:auto;
+}
+.dot{width:8px;height:8px;border-radius:99px;background:var(--line2)}
+.dot.run{background:var(--green);box-shadow:0 0 8px rgba(22,163,74,.6);animation:pulse 1.1s infinite}
+.dot.pause{background:var(--amber)}
+@keyframes pulse{50%{opacity:.45}}
+
+/* mission cards */
+.mission{
+  border:1px solid var(--line);border-radius:var(--r-m);padding:11px 13px;margin-bottom:8px;
+  cursor:pointer;transition:.15s;
+}
+.mission:hover{border-color:var(--teal);background:var(--teal-ll)}
+.mission.on{border-color:var(--teal);background:var(--teal-l)}
+.mission h4{font-size:12.5px;font-weight:700;display:flex;justify-content:space-between}
+.mission p{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+
+/* misc */
+.hr{height:1px;background:var(--line);margin:13px 0}
+.section-label{font-size:10.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);margin:14px 0 8px}
+.empty{
+  text-align:center;color:var(--muted);font-size:12.5px;padding:26px 12px;line-height:1.7;
+}
+.empty .big{font-size:30px;margin-bottom:6px}
+a.plain{color:var(--teal-d);text-decoration:none;font-weight:600}
+a.plain:hover{text-decoration:underline}
+.mono{font-family:var(--mono)}
+.num{font-variant-numeric:tabular-nums}
+@media (max-width:980px){
+  .panel-left{width:220px}.panel-right{width:260px}
+  .brand-sub{display:none}
+}
+
+/* ---------- code syntax colors ---------- */
+.code-pane .tk-c{color:#7C8A96;font-style:italic}
+.code-pane .tk-s{color:#A5E8C4}
+.code-pane .tk-n{color:#F0B775}
+.code-pane .tk-k{color:#7DD3FC;font-weight:700}
+.code-pane .tk-f{color:#C4B5FD}
+
+/* ---------- gradient hover border for lab cards ---------- */
+.lab-card{position:relative;background:var(--surface)}
+.lab-card::before{
+  content:"";position:absolute;inset:-1.5px;border-radius:var(--r-xl);z-index:-1;
+  background:linear-gradient(120deg,#0D9488,#0284C7,#7C3AED,#0D9488);
+  background-size:300% 300%;opacity:0;transition:opacity .25s;
+}
+.lab-card:hover::before{opacity:.55;animation:gradShift 4.5s linear infinite}
+@keyframes gradShift{to{background-position:300% 0}}
+
+/* ---------- hero canvas ---------- */
+.hero-art{
+  width:min(560px,86vw);height:170px;margin:22px auto 0;display:block;
+  border-radius:var(--r-xl);background:linear-gradient(180deg,#F0FDFA,#F8FAFC);
+  border:1px solid var(--line);
+}
+.hero-h1-grad span{
+  background:linear-gradient(120deg,#0D9488,#0284C7);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+/* ---------- misc polish ---------- */
+.btn{letter-spacing:.1px}
+.tblock{position:relative;overflow:hidden}
+.tblock::after{
+  content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);
+  transform:translateX(-120%);transition:transform .45s;
+}
+.tblock:hover::after{transform:translateX(120%)}
+.mission .chip{transition:.2s}
+.part-card .part-thumb svg{transition:transform .18s}
+.part-card:hover .part-thumb svg{transform:scale(1.14)}
+.pulse-once{animation:pulseOnce .5s ease}
+@keyframes pulseOnce{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <div class="brand-mark">R</div>
+      <div>
+        <div class="brand-name">RoboGuru <span>ল্যাব</span></div>
+        <div class="brand-sub">রক্সি · রোবোট আর্ম সিমুলেটর</div>
+      </div>
+    </a>
+    <nav class="topnav">
+      <a href="constructa.html">কনস্ট্রাক্টা</a>
+      <a href="blocks-sim.html">ব্লক-সিম</a>
+      <a href="rocksi.html" class="on">রক্সি</a>
+    </nav>
+    <div class="top-actions">
+      <button class="btn btn-ghost btn-sm" id="btnNew">নতুন</button>
+      <button class="btn btn-ghost btn-sm" id="btnSave">সেভ</button>
+      <button class="btn btn-ghost btn-sm" id="btnLoad">লোড</button>
+      <button class="btn btn-primary btn-sm" id="btnHelp">টিউটোরিয়াল</button>
+    </div>
+  </header>
+  <div class="main">
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+      <div style="flex:1;position:relative;min-height:0">
+        <canvas id="armCanvas" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>
+        <div class="vp-tools">
+          <button class="tool on" id="toolDrag" title="গ্রিপার টেনে নিয়ন্ত্রণ">✥</button>
+          <button class="tool" id="toolFrame" title="ফ্রেম (F)">⛶</button>
+        </div>
+        <div class="vp-badge">
+          <div class="seg" id="segSpeed">
+            <button data-sp="0.5">ধীর</button>
+            <button class="on" data-sp="1">স্বাভাবিক</button>
+            <button data-sp="2">দ্রুত</button>
+          </div>
+        </div>
+        <div class="vp-hint" id="vpHint">
+          গ্রিপারে ধরে টেনে নাড়ান · জয়েন্ট স্লাইডার = ডান প্যানেল · <span class="kbd">Space</span> = চালাও
+        </div>
+      </div>
+      <div class="runbar">
+        <button class="btn btn-primary" id="btnRun">▶ প্রোগ্রাম চালাও</button>
+        <button class="btn btn-danger" id="btnStop">■ থামাও</button>
+        <button class="btn btn-soft" id="btnCapture">📸 পোজ ক্যাপচার</button>
+        <div class="run-status"><div class="dot" id="runDot"></div><span id="runStatus">প্রস্তুত</span></div>
+      </div>
+    </div>
+    <aside class="panel panel-right" style="width:344px">
+      <div class="panel-head">
+        <div class="tabs" id="rightTabs">
+          <button class="on" data-tab="joints">জয়েন্ট</button>
+          <button data-tab="prog">প্রোগ্রাম</button>
+          <button data-tab="ex">উদাহরণ</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <!-- joints -->
+        <div id="tabJoints">
+          <div id="jointList"></div>
+          <div class="hr"></div>
+          <div class="section-label">টুল পজিশন · TCP</div>
+          <div class="pose-grid">
+            <div class="pose-cell"><div class="v" id="tcpX">0</div><div class="l">X</div></div>
+            <div class="pose-cell"><div class="v" id="tcpY">0</div><div class="l">Y</div></div>
+            <div class="pose-cell"><div class="v" id="tcpZ">0</div><div class="l">Z</div></div>
+          </div>
+          <div class="hr"></div>
+          <div class="section-label">সেভ করা পোজ</div>
+          <div id="poseLib" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+          <div class="hr"></div>
+          <div class="section-label">দৃশ্যের অবজেক্ট</div>
+          <div class="pose-grid">
+            <div class="pose-cell"><div class="v" id="cubesHeld">0</div><div class="l">ধরা</div></div>
+            <div class="pose-cell"><div class="v" id="cubesPlaced">0</div><div class="l">জোনে</div></div>
+            <div class="pose-cell"><div class="v" id="gripState">খোলা</div><div class="l">গ্রিপার</div></div>
+          </div>
+        </div>
+        <!-- program -->
+        <div id="tabProg" style="display:none">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+            <button class="btn btn-soft btn-sm" data-add="moveJ">+ MoveJ</button>
+            <button class="btn btn-soft btn-sm" data-add="grip">+ গ্রিপার</button>
+            <button class="btn btn-soft btn-sm" data-add="wait">+ অপেক্ষা</button>
+            <button class="btn btn-soft btn-sm" data-add="repeat">+ লুপ</button>
+            <button class="btn btn-soft btn-sm" data-add="comment">+ মন্তব্য</button>
+          </div>
+          <div id="progList" style="display:flex;flex-direction:column;gap:7px"></div>
+          <div class="empty" id="progEmpty"><div class="big">🦾</div>ব্লক যোগ করুন — প্রতিটি MoveJ-তে বর্তমান পোজ বসবে</div>
+        </div>
+        <!-- examples -->
+        <div id="tabEx" style="display:none">
+          <div class="mission" data-ex="pick"><h4>পিক অ্যান্ড প্লেস</h4><p>ঘন ধরে সবুজ জোনে রাখা।</p></div>
+          <div class="mission" data-ex="stack"><h4>স্ট্যাক</h4><p>দুটি ঘন একের উপর এক সাজানো।</p></div>
+          <div class="mission" data-ex="wave"><h4>হাত নাড়ানো</h4><p>মোচড়ানো ইশারা — MoveJ ধাপাবলি।</p></div>
+          <div class="mission" data-ex="sort"><h4>রং বাছাই</h4><p>দুই ঘন দুই জোনে আলাদা করা।</p></div>
+          <div class="hr"></div>
+          <div class="empty">উদাহরণ ক্লিক করলে প্রোগ্রাম ট্যাবে ব্লক লোড হবে।</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal-veil" id="helpModal">
+  <div class="modal">
+    <h3>রক্সি — রোবোট আর্ম শিখুন</h3>
+    <p class="sub">রোবোট দামি, তাই আমরা স্পর্শ করে শিখি — এখানে আপনি আসল আর্ম ছোঁয়ার মতো অভিজ্ঞতা পাবেন।</p>
+    <div class="tour-steps">
+      <div class="tour-step"><div class="tour-num">1</div><div><b>দৃশ্য ঘোরান</b> — বাঁ ক্লিক টেনে ক্যামেরা; ডান-বোতাম প্যান; স্ক্রল জুম।</div></div>
+      <div class="tour-step"><div class="tour-num">2</div><div><b>রোবোট টানুন</b> — গ্রিপারে ধরে টেনে দেখুন: আর্ম নিজেই অনুসরণ করে (IK)।</div></div>
+      <div class="tour-step"><div class="tour-num">3</div><div><b>জয়েন্ট নিয়ন্ত্রণ</b> — ডান প্যানেলের স্লাইডারে প্রতিটি জয়েন্ট আলাদা করে চালান।</div></div>
+      <div class="tour-step"><div class="tour-num">4</div><div><b>প্রোগ্রাম</b> — 📸 দিয়ে পোজ সেভ করুন, তারপর MoveJ ব্লকে যোগ করুন; ▶ চাপলে আর্ম নাচবে।</div></div>
+      <div class="tour-step"><div class="tour-num">5</div><div><b>পিক অ্যান্ড প্লেস</b> — গ্রিপার বন্ধ করলে কাছের ঘন ধরে ফেলে; উদাহরণ ট্যাব দেখুন।</div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="btnHelpClose">শুরু করি!</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+/* RoboGuru Labs — mini 3D engine v2 (canvas 2D, painter's algorithm, gradient shading) */
+(function(global){
+"use strict";
+
+/* ---------- vectors & matrices (column-major mat4) ---------- */
+const V = {
+  add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],
+  sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+  mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s],
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  len:a=>Math.hypot(a[0],a[1],a[2]),
+  norm(a){const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];},
+  lerp:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
+};
+
+const M = {
+  ident:()=>[1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1],
+  mul(a,b){
+    const o=new Array(16);
+    for(let c=0;c<4;c++)for(let r=0;r<4;r++){
+      let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];
+      o[c*4+r]=s;
+    }
+    return o;
+  },
+  translate:(x,y,z)=>[1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1],
+  scale:(x,y,z)=>[x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1],
+  rotX(t){const c=Math.cos(t),s=Math.sin(t);return [1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1];},
+  rotY(t){const c=Math.cos(t),s=Math.sin(t);return [c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1];},
+  rotZ(t){const c=Math.cos(t),s=Math.sin(t);return [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1];},
+  perspective(fov,aspect,near,far){
+    const f=1/Math.tan(fov/2), nf=1/(near-far);
+    return [f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0];
+  },
+  lookAt(eye,target,up){
+    const z=V.norm(V.sub(eye,target));
+    const x=V.norm(V.cross(up,z));
+    const y=V.cross(z,x);
+    return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0,
+            -V.dot(x,eye),-V.dot(y,eye),-V.dot(z,eye),1];
+  },
+  apply(m,p){
+    const x=p[0],y=p[1],z=p[2];
+    return [m[0]*x+m[4]*y+m[8]*z+m[12], m[1]*x+m[5]*y+m[9]*z+m[13], m[2]*x+m[6]*y+m[10]*z+m[14]];
+  },
+  applyDir(m,p){
+    const x=p[0],y=p[1],z=p[2];
+    return [m[0]*x+m[4]*y+m[8]*z, m[1]*x+m[5]*y+m[9]*z, m[2]*x+m[6]*y+m[10]*z];
+  },
+  trs(pos,rot,scale){
+    const s=scale||[1,1,1], r=rot||[0,0,0];
+    let m=M.translate(pos[0],pos[1],pos[2]);
+    m=M.mul(m,M.rotY(r[1]||0));
+    m=M.mul(m,M.rotX(r[0]||0));
+    m=M.mul(m,M.rotZ(r[2]||0));
+    m=M.mul(m,M.scale(s[0],s[1],s[2]));
+    return m;
+  }
+};
+
+/* ---------- color helpers ---------- */
+function hexRgb(hex){
+  hex=String(hex).replace('#','');
+  if(hex.length===3)hex=hex.split('').map(c=>c+c).join('');
+  const n=parseInt(hex,16);
+  return [(n>>16)&255,(n>>8)&255,n&255];
+}
+function rgbHex(r,g,b){
+  return '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+}
+function shade(hex,f,warm){
+  const [r,g,b]=hexRgb(hex);
+  let R=r,G=g,B=b;
+  if(f<=1){R=r*f;G=g*f;B=b*f;}
+  else{const t=f-1;R=r+(255-r)*t;G=g+(255-g)*t;B=b+(255-b)*t;}
+  // warm/cool tint: warm>0 → earth bounce, warm<0 → sky cool
+  if(warm>0){R+=14*warm;G+=7*warm;B-=6*warm;}
+  else if(warm<0){R+=2*warm;G+=6*warm;B+=16*warm;}
+  return rgbHex(R,G,B);
+}
+
+/* ---------- mesh builders ---------- */
+function Mesh(verts,faces,closed){return {verts,faces,closed:closed!==false};}
+
+function box(w,h,d){
+  const x=w/2,y=h/2,z=d/2;
+  const verts=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];
+  const faces=[[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]];
+  return Mesh(verts,faces);
+}
+function cylinder(r,h,seg,rt){
+  seg=seg||18; const y=h/2, rTop=(rt===undefined)?r:rt;
+  const verts=[],faces=[];
+  for(let i=0;i<seg;i++){
+    const a=i/seg*Math.PI*2;
+    verts.push([Math.cos(a)*r,-y,Math.sin(a)*r]);
+    verts.push([Math.cos(a)*rTop,y,Math.sin(a)*rTop]);
+  }
+  for(let i=0;i<seg;i++){
+    const j=(i+1)%seg;
+    faces.push([i*2,j*2,j*2+1,i*2+1]);
+  }
+  // single n-gon caps (no triangle fans)
+  const top=[],bot=[];
+  for(let i=0;i<seg;i++){
+    top.push(i*2+1);
+    bot.push((seg-1-i)*2);
+  }
+  faces.push(top);
+  faces.push(bot);
+  return Mesh(verts,faces);
+}
+function cone(r,h,seg){return cylinder(r,h,seg,0.001);}
+function sphere(r,segU,segV){
+  segU=segU||14; segV=segV||10;
+  const verts=[],faces=[];
+  for(let v=0;v<=segV;v++){
+    const phi=v/segV*Math.PI;
+    for(let u=0;u<segU;u++){
+      const th=u/segU*Math.PI*2;
+      verts.push([Math.sin(phi)*Math.cos(th)*r, Math.cos(phi)*r, Math.sin(phi)*Math.sin(th)*r]);
+    }
+  }
+  for(let v=0;v<segV;v++)for(let u=0;u<segU;u++){
+    const u2=(u+1)%segU;
+    faces.push([v*segU+u, v*segU+u2, (v+1)*segU+u2, (v+1)*segU+u]);
+  }
+  return Mesh(verts,faces);
+}
+function torus(R,r,segU,segV){
+  segU=segU||18; segV=segV||10;
+  const verts=[],faces=[];
+  for(let i=0;i<segU;i++){
+    const u=i/segU*Math.PI*2;
+    for(let j=0;j<segV;j++){
+      const v=j/segV*Math.PI*2;
+      const cx=R+Math.cos(v)*r;
+      verts.push([Math.cos(u)*cx, Math.sin(v)*r, Math.sin(u)*cx]);
+    }
+  }
+  for(let i=0;i<segU;i++)for(let j=0;j<segV;j++){
+    const i2=(i+1)%segU, j2=(j+1)%segV;
+    faces.push([i*segV+j, i2*segV+j, i2*segV+j2, i*segV+j2]);
+  }
+  return Mesh(verts,faces);
+}
+/* merge composite parts: list of {mesh, pos?, rot?} → single mesh */
+function merge(parts){
+  const verts=[],faces=[];
+  for(const p of parts){
+    const m=M.trs(p.pos||[0,0,0],p.rot||[0,0,0],[1,1,1]);
+    const off=verts.length;
+    for(const v of p.mesh.verts)verts.push(M.apply(m,v));
+    for(const f of p.mesh.faces)faces.push(f.map(i=>i+off));
+  }
+  return Mesh(verts,faces,false);
+}
+
+/* ---------- camera ---------- */
+function camPos(cam){
+  const t=cam.target, d=cam.dist, yp=cam.yaw, pp=cam.pitch;
+  return [
+    t[0]+d*Math.cos(pp)*Math.sin(yp),
+    t[1]+d*Math.sin(pp),
+    t[2]+d*Math.cos(pp)*Math.cos(yp)
+  ];
+}
+function camAxes(cam){
+  const eye=camPos(cam);
+  const fwd=V.norm(V.sub(cam.target,eye));
+  const right=V.norm(V.cross(fwd,[0,1,0]));
+  const up=V.cross(right,fwd);
+  return {eye,fwd,right,up};
+}
+function screenRay(cam,x,y,W,H){
+  const {eye,fwd,right,up}=camAxes(cam);
+  const t=Math.tan((cam.fov||42)*Math.PI/360);
+  const nx=(2*x/W-1)*t*(W/H), ny=(1-2*y/H)*t;
+  return {eye,dir:V.norm(V.add(V.add(V.mul(right,nx),V.mul(up,ny)),fwd))};
+}
+function rayPlaneY(cam,x,y,W,H,planeY){
+  const {eye,dir}=screenRay(cam,x,y,W,H);
+  if(Math.abs(dir[1])<1e-5)return null;
+  const t=(planeY-eye[1])/dir[1];
+  if(t<0)return null;
+  return V.add(eye,V.mul(dir,t));
+}
+
+/* ---------- renderer ---------- */
+const LIGHT=V.norm([-0.45,-1,-0.38]);
+
+function worldFaces(obj,model){
+  const mesh=obj.mesh, out=[];
+  const verts=mesh.verts.map(p=>M.apply(model,p));
+  for(const f of mesh.faces){
+    const w=f.map(i=>verts[i]);
+    const n=V.norm(V.cross(V.sub(w[1],w[0]),V.sub(w[2],w[0])));
+    let cx=0,cy=0,cz=0;
+    for(const p of w){cx+=p[0];cy+=p[1];cz+=p[2];}
+    const k=w.length;
+    out.push({w,n,centroid:[cx/k,cy/k,cz/k]});
+  }
+  return out;
+}
+
+function render(ctx,W,H,cam,scene){
+  if(W<4||H<4)return {vp:null,projPt:()=>null,eye:[0,0,0]};
+  const dpr=window.devicePixelRatio||1;
+  if(ctx.canvas.width!==Math.round(W*dpr)||ctx.canvas.height!==Math.round(H*dpr)){
+    ctx.canvas.width=Math.round(W*dpr); ctx.canvas.height=Math.round(H*dpr);
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  /* sky-ground gradient background */
+  {
+    const g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,scene.bgTop||'#FFFFFF');
+    g.addColorStop(0.55,scene.bg||'#FAFAF9');
+    g.addColorStop(1,scene.bgBottom||'#F2F1EE');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    // vignette
+    const v=ctx.createRadialGradient(W*0.5,H*0.42,Math.min(W,H)*0.28,W*0.5,H*0.5,Math.max(W,H)*0.78);
+    v.addColorStop(0,'rgba(255,255,255,0)');
+    v.addColorStop(1,'rgba(28,25,23,0.05)');
+    ctx.fillStyle=v; ctx.fillRect(0,0,W,H);
+  }
+
+  const eye=camPos(cam);
+  const view=M.lookAt(eye,cam.target,[0,1,0]);
+  const proj=M.perspective((cam.fov||42)*Math.PI/180,W/H,0.12,400);
+  const vp=M.mul(proj,view);
+
+  function projPt(p){
+    const c=[vp[0]*p[0]+vp[4]*p[1]+vp[8]*p[2]+vp[12],
+             vp[1]*p[0]+vp[5]*p[1]+vp[9]*p[2]+vp[13],
+             vp[2]*p[0]+vp[6]*p[1]+vp[10]*p[2]+vp[14],
+             vp[3]*p[0]+vp[7]*p[1]+vp[11]*p[2]+vp[15]];
+    if(c[3]<=0.05)return null;
+    return [(c[0]/c[3]*0.5+0.5)*W, (0.5-c[1]/c[3]*0.5)*H, c[3]];
+  }
+
+  /* grid with distance fade */
+  if(scene.grid!==false){
+    const gs=scene.gridSize||12, gc=scene.gridCell||1;
+    for(let i=-gs;i<=gs;i+=gc){
+      const major=Math.abs(i%5)<1e-6;
+      const a=projPt([i,0,-gs]),b=projPt([i,0,gs]);
+      const c=projPt([-gs,0,i]),d=projPt([gs,0,i]);
+      // fade lines far from center
+      const fade=k=>Math.max(0.25,1-Math.abs(k)/gs*0.55);
+      if(a&&b){
+        const gr=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);
+        const col=major?'182,179,175':'214,211,209';
+        gr.addColorStop(0,`rgba(${col},${0.28*fade(i)})`);
+        gr.addColorStop(0.5,`rgba(${col},${major?0.85:0.6})`);
+        gr.addColorStop(1,`rgba(${col},${0.28*fade(i)})`);
+        ctx.strokeStyle=gr; ctx.lineWidth=major?1.15:0.85;
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+      }
+      if(c&&d){
+        const gr=ctx.createLinearGradient(c[0],c[1],d[0],d[1]);
+        const col=major?'182,179,175':'214,211,209';
+        gr.addColorStop(0,`rgba(${col},${0.28*fade(i)})`);
+        gr.addColorStop(0.5,`rgba(${col},${major?0.85:0.6})`);
+        gr.addColorStop(1,`rgba(${col},${0.28*fade(i)})`);
+        ctx.strokeStyle=gr; ctx.lineWidth=major?1.15:0.85;
+        ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.stroke();
+      }
+    }
+  }
+
+  /* soft ground shadows (blurred convex hull) */
+  if(scene.shadows!==false){
+    ctx.save();
+    for(const obj of scene.objects){
+      if(obj.visible===false||obj.noShadow)continue;
+      const model=obj.mat||M.trs(obj.pos,obj.rot,obj.scale);
+      const pts=[];
+      for(const p of obj.mesh.verts){
+        const w=M.apply(model,p);
+        const yy=obj.shadowY||0;
+        const t=(w[1]-yy)/(-LIGHT[1]);
+        const s=[w[0]-LIGHT[0]*t, yy, w[2]-LIGHT[2]*t];
+        const q=projPt(s);
+        if(q)pts.push([q[0],q[1]]);
+      }
+      if(pts.length<3)continue;
+      const hull=convexHull(pts);
+      if(hull.length<3)continue;
+      // soft shadow: blurred fill
+      ctx.shadowColor='rgba(28,25,23,0.16)';
+      ctx.shadowBlur=Math.max(9,Math.min(22,cam.dist*0.16));
+      ctx.shadowOffsetX=2; ctx.shadowOffsetY=5;
+      ctx.fillStyle='rgba(28,25,23,0.055)';
+      ctx.beginPath();
+      ctx.moveTo(hull[0][0],hull[0][1]);
+      for(let i=1;i<hull.length;i++)ctx.lineTo(hull[i][0],hull[i][1]);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* faces — gradient shading */
+  const drawList=[];
+  for(const obj of scene.objects){
+    if(obj.visible===false)continue;
+    const model=obj.mat||M.trs(obj.pos,obj.rot,obj.scale);
+    const faces=worldFaces(obj,model);
+    for(const fc of faces){
+      const pts=[];
+      let ok=true, depth=0;
+      for(const p of fc.w){
+        const q=projPt(p);
+        if(!q){ok=false;break;}
+        pts.push(q); depth+=q[2];
+      }
+      if(!ok)continue;
+      depth/=pts.length;
+      if(obj.mesh.closed!==false){
+        let area=0;
+        for(let i=0;i<pts.length;i++){
+          const a=pts[i],b=pts[(i+1)%pts.length];
+          area+=a[0]*b[1]-b[0]*a[1];
+        }
+        if(area>=0)continue;
+      }
+      const wn=V.norm(M.applyDir(model,fc.n));
+      const lambert=Math.abs(V.dot(wn,LIGHT));
+      const bounce=Math.max(0,-wn[1]);   // faces looking down get ground bounce
+      const sky=Math.max(0,wn[1]);       // faces looking up get sky cool
+      drawList.push({
+        pts,depth,
+        base:obj.color||'#94A3B8',
+        light:lambert, warm:bounce*0.55-sky*0.5,
+        sel:obj.selected, glassy:obj.glassy
+      });
+    }
+  }
+  drawList.sort((a,b)=>b.depth-a.depth);
+  for(const f of drawList){
+    let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+    for(const p of f.pts){
+      if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0];
+      if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1];
+    }
+    const hi=0.98+f.light*0.38;   // lit side multiplier
+    const lo=0.74+f.light*0.32;   // shadow side multiplier (dark parts keep their form)
+    const g=ctx.createLinearGradient(minX,minY,maxX,maxY);
+    g.addColorStop(0,shade(f.base,Math.min(1.42,hi),f.warm));
+    g.addColorStop(1,shade(f.base,Math.max(0.55,lo),f.warm));
+    ctx.beginPath();
+    ctx.moveTo(f.pts[0][0],f.pts[0][1]);
+    for(let i=1;i<f.pts.length;i++)ctx.lineTo(f.pts[i][0],f.pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle=g;
+    ctx.fill();
+    if(f.glassy){
+      ctx.fillStyle='rgba(255,255,255,0.10)';ctx.fill();
+    }
+    ctx.strokeStyle=f.sel?'rgba(13,148,136,0.55)':'rgba(28,25,23,0.055)';
+    ctx.lineWidth=f.sel?1.25:0.55;
+    ctx.stroke();
+    // specular kiss on strongly lit faces
+    if(f.light>0.82){
+      ctx.fillStyle='rgba(255,255,255,0.12)';
+      ctx.fill();
+    }
+  }
+
+  /* axes gizmo */
+  if(scene.axes){
+    const o=projPt([0,0.02,0]), x=projPt([1.4,0.02,0]), y=projPt([0,1.4,0]), z=projPt([0,0.02,1.4]);
+    if(o&&x&&y&&z){
+      const seg=(p,c,label)=>{
+        ctx.strokeStyle=c;ctx.lineWidth=2.4;
+        ctx.beginPath();ctx.moveTo(o[0],o[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();
+        ctx.fillStyle=c;ctx.font='700 10px sans-serif';
+        ctx.fillText(label,p[0]+5,p[1]-5);
+      };
+      seg(x,'#EF4444','X'); seg(y,'#16A34A','Y'); seg(z,'#2563EB','Z');
+    }
+  }
+  return {vp,projPt,eye};
+}
+
+function convexHull(pts){
+  const p=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lower=[],upper=[];
+  for(const pt of p){
+    while(lower.length>=2&&cross(lower[lower.length-2],lower[lower.length-1],pt)<=0)lower.pop();
+    lower.push(pt);
+  }
+  for(let i=p.length-1;i>=0;i--){
+    const pt=p[i];
+    while(upper.length>=2&&cross(upper[upper.length-2],upper[upper.length-1],pt)<=0)upper.pop();
+    upper.push(pt);
+  }
+  return lower.slice(0,-1).concat(upper.slice(0,-1));
+}
+
+/* ---------- picking ---------- */
+function pick(scene,cam,x,y,W,H,projPt){
+  let best=null;
+  for(const obj of scene.objects){
+    if(obj.visible===false||obj.pickable===false)continue;
+    const model=obj.mat||M.trs(obj.pos,obj.rot,obj.scale);
+    let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9,depth=0,cnt=0;
+    for(const p of obj.mesh.verts){
+      const q=projPt(M.apply(model,p));
+      if(!q)continue;
+      if(q[0]<minX)minX=q[0]; if(q[0]>maxX)maxX=q[0];
+      if(q[1]<minY)minY=q[1]; if(q[1]>maxY)maxY=q[1];
+      depth+=q[2];cnt++;
+    }
+    if(!cnt)continue;
+    depth/=cnt;
+    if(x>=minX-4&&x<=maxX+4&&y>=minY-4&&y<=maxY+4){
+      if(!best||depth<best.depth)best={obj,depth};
+    }
+  }
+  return best?best.obj:null;
+}
+
+/* ---------- orbit binding ---------- */
+function bindOrbit(canvas,cam,opts){
+  opts=opts||{};
+  let mode=null, lx=0, ly=0, moved=0;
+  let pinch=null;
+
+  canvas.addEventListener('contextmenu',e=>e.preventDefault());
+
+  canvas.addEventListener('pointerdown',e=>{
+    try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+    lx=e.clientX; ly=e.clientY; moved=0;
+    const r=canvas.getBoundingClientRect();
+    const x=e.clientX-r.left, y=e.clientY-r.top;
+    if(e.button===2||e.button===1){mode='pan';return;}
+    let obj=null;
+    if(opts.onPick)obj=opts.onPick(x,y);
+    if(obj&&opts.onDragStart){
+      const handled=opts.onDragStart(obj,x,y,e);
+      if(handled){mode='drag';return;}
+    }
+    if(obj){mode='maybeOrbit';opts.onSelect&&opts.onSelect(obj);}
+    else{mode='orbit';opts.onSelect&&opts.onSelect(null);}
+  });
+  canvas.addEventListener('pointermove',e=>{
+    const r=canvas.getBoundingClientRect();
+    const x=e.clientX-r.left, y=e.clientY-r.top;
+    if(!mode){
+      if(opts.onHover)opts.onHover(x,y);
+      return;
+    }
+    const dx=e.clientX-lx, dy=e.clientY-ly;
+    lx=e.clientX; ly=e.clientY;
+    moved+=Math.abs(dx)+Math.abs(dy);
+    if(mode==='orbit'||mode==='maybeOrbit'){
+      if(mode==='maybeOrbit'&&moved<4)return;
+      mode='orbit';
+      cam.yaw-=dx*0.0072;
+      cam.pitch=Math.max(-0.06,Math.min(1.45,cam.pitch+dy*0.0062));
+    }else if(mode==='pan'){
+      const {right,up}=camAxes(cam);
+      const k=cam.dist*0.0016;
+      cam.target=V.add(cam.target,V.add(V.mul(right,-dx*k),V.mul(up,dy*k)));
+    }else if(mode==='drag'&&opts.onDragMove){
+      opts.onDragMove(x,y,e);
+    }
+    opts.onChange&&opts.onChange();
+  });
+  const up=e=>{
+    if(mode==='drag'&&opts.onDragEnd)opts.onDragEnd();
+    if(mode==='maybeOrbit'&&moved<4&&opts.onTap)opts.onTap(lx,ly);
+    mode=null;
+  };
+  canvas.addEventListener('pointerup',up);
+  canvas.addEventListener('pointercancel',up);
+
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();
+    if(mode)return; // never zoom while dragging/orbiting — kills accidental trackpad zoom
+    const r=canvas.getBoundingClientRect();
+    const x=e.clientX-r.left, y=e.clientY-r.top;
+    const {eye,fwd}=camAxes(cam);
+    const oldDist=cam.dist;
+    const newDist=Math.max(opts.minDist||18,Math.min(240,oldDist*Math.exp(e.deltaY*0.00085)));
+    // cursor-anchored zoom: keep the point under the cursor stable
+    const {dir}=screenRay(cam,x,y,r.width,r.height);
+    const depth=V.dot(V.sub(cam.target,eye),fwd);
+    const t=depth/Math.max(1e-6,V.dot(dir,fwd));
+    if(t>0){
+      const P=V.add(eye,V.mul(dir,t));
+      cam.target=V.add(P,V.mul(V.sub(cam.target,P),newDist/oldDist));
+    }
+    cam.dist=newDist;
+    opts.onChange&&opts.onChange();
+  },{passive:false});
+
+  const touches=new Map();
+  canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touches.set(e.pointerId,e);});
+  canvas.addEventListener('pointermove',e=>{
+    if(e.pointerType!=='touch')return;
+    if(touches.has(e.pointerId))touches.set(e.pointerId,e);
+    if(touches.size===2){
+      const [a,b]=[...touches.values()];
+      const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+      if(pinch)cam.dist=Math.max(8,Math.min(220,cam.dist*(pinch/d)));
+      pinch=d;
+      mode=null;
+    }
+  });
+  const tclear=e=>{if(e.pointerType==='touch'){touches.delete(e.pointerId);if(touches.size<2)pinch=null;}};
+  canvas.addEventListener('pointerup',tclear);
+  canvas.addEventListener('pointercancel',tclear);
+
+  return {
+    frame(scene,W,H){
+      if(!scene.objects.length){cam.target=[0,2,0];cam.dist=30;return;}
+      let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+      for(const o of scene.objects){
+        for(let i=0;i<3;i++){
+          mn[i]=Math.min(mn[i],o.pos[i]-3);mx[i]=Math.max(mx[i],o.pos[i]+3);
+        }
+      }
+      cam.target=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2];
+      const size=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]);
+      cam.dist=Math.max(14,size*2.1);
+    }
+  };
+}
+
+/* ---------- sound (WebAudio, lazy) ---------- */
+let actx=null, muted=false;
+function ac(){
+  if(!actx){
+    try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}
+  }
+  if(actx.state==='suspended')actx.resume().catch(()=>{});
+  return actx;
+}
+function tone(freq,dur,type,gain,slideTo){
+  if(muted)return;
+  const a=ac(); if(!a)return;
+  const o=a.createOscillator(), g=a.createGain();
+  o.type=type||'sine'; o.frequency.value=freq;
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo),a.currentTime+dur);
+  g.gain.value=0;
+  g.gain.linearRampToValueAtTime(gain||0.05,a.currentTime+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+dur);
+  o.connect(g);g.connect(a.destination);
+  o.start();o.stop(a.currentTime+dur+0.03);
+}
+const sfx={
+  get muted(){return muted;},
+  set muted(v){muted=v;},
+  click(){tone(880,0.05,'triangle',0.038);},
+  add(){tone(520,0.07,'triangle',0.045,760);},
+  del(){tone(300,0.08,'triangle',0.04,180);},
+  grip(){tone(220,0.12,'square',0.03,420);},
+  drop(){tone(420,0.12,'triangle',0.035,210);},
+  hit(){tone(130,0.14,'sawtooth',0.045,70);},
+  run(){tone(440,0.09,'triangle',0.04,660);},
+  done(){tone(523,0.11,'triangle',0.05);setTimeout(()=>tone(659,0.11,'triangle',0.05),95);setTimeout(()=>tone(784,0.16,'triangle',0.05),190);},
+  tick(){tone(1200,0.028,'sine',0.02);}
+};
+
+/* ---------- rAF render loop (dirty-flag) ---------- */
+function loop(fn){
+  let raf=null;
+  function tick(){
+    fn();
+    raf=requestAnimationFrame(tick);
+  }
+  raf=requestAnimationFrame(tick);
+  return ()=>cancelAnimationFrame(raf);
+}
+
+global.E={V,M,
+  mesh:{box,cylinder,cone,sphere,torus,merge,Mesh},
+  color:{hexRgb,rgbHex,shade},
+  cam:{camPos,camAxes,screenRay,rayPlaneY},
+  render,pick,bindOrbit,convexHull,sfx,loop};
+})(window);
+
+</script>
+<script>
+/* Rocksi — robot arm simulator with IK drag & pose-block programs */
+(function(){
+"use strict";
+/* safe storage (sandboxed iframes may block localStorage) */
+const _mem={};
+const store={
+  get:k=>{try{return store.get(k)}catch(e){return _mem[k]!==undefined?_mem[k]:null}},
+  set:(k,v)=>{try{store.set(k,v)}catch(e){_mem[k]=v}}
+};
+const $=id=>document.getElementById(id);
+
+function toast(msg,kind){
+  const w=$('toasts'), t=document.createElement('div');
+  t.className='toast '+(kind||'ok'); t.textContent=msg;
+  w.appendChild(t); setTimeout(()=>t.remove(),2400);
+}
+
+/* ================= arm kinematics ================= */
+const LINK={h0:14,L1:26,L2:22,L3:12};
+const LIMITS=[
+  [-Math.PI,Math.PI],       // j0 base yaw
+  [-Math.PI/2,Math.PI*0.9], // j1 shoulder
+  [-0.25,Math.PI*1.05],     // j2 elbow
+  [-Math.PI,Math.PI],       // j3 wrist pitch
+  [-Math.PI,Math.PI],       // j4 wrist roll
+];
+const DEG=r=>r*180/Math.PI, RAD=d=>d*Math.PI/180;
+
+function clampJ(j){
+  return j.map((v,i)=>Math.max(LIMITS[i][0],Math.min(LIMITS[i][1],v)));
+}
+/* chain matrices: M0..M5 (M5 = TCP frame) */
+function chain(j){
+  const m=[];
+  let M0=E.M.mul(E.M.rotY(j[0]),E.M.translate(0,LINK.h0,0));
+  m.push(M0);
+  let S=E.M.mul(M0,E.M.rotX(j[1])); // shoulder frame
+  m.push(S);
+  let El=E.M.mul(E.M.mul(S,E.M.translate(0,LINK.L1,0)),E.M.rotX(j[2])); // elbow frame
+  m.push(El);
+  let Wr=E.M.mul(E.M.mul(El,E.M.translate(0,LINK.L2,0)),E.M.rotX(j[3])); // wrist frame
+  m.push(Wr);
+  let Rl=E.M.mul(Wr,E.M.rotY(j[4])); // roll frame
+  m.push(Rl);
+  let TCP=E.M.mul(Rl,E.M.translate(0,LINK.L3,0));
+  m.push(TCP);
+  return m;
+}
+function tcpOf(j){const t=chain(j)[5];return [t[12],t[13],t[14]];}
+
+/* analytic IK: keep gripper pointing down; returns joints */
+function ikTo(x,y,z){
+  const j0=Math.atan2(x,z);
+  const r=Math.hypot(x,z);
+  const wr=y+LINK.L3;               // wrist target height (TCP is L3 below wrist when pointing down)
+  const h=wr-LINK.h0;
+  let d=Math.hypot(r,h);
+  const dmin=Math.abs(LINK.L1-LINK.L2)+0.01, dmax=LINK.L1+LINK.L2-0.01;
+  d=Math.max(dmin,Math.min(dmax,d));
+  const alpha=Math.atan2(r,h);
+  const cosb=(LINK.L1*LINK.L1+d*d-LINK.L2*LINK.L2)/(2*LINK.L1*d);
+  const beta=Math.acos(Math.max(-1,Math.min(1,cosb)));
+  const j1=alpha-beta;
+  const cosg=(LINK.L1*LINK.L1+LINK.L2*LINK.L2-d*d)/(2*LINK.L1*LINK.L2);
+  const j2=Math.PI-Math.acos(Math.max(-1,Math.min(1,cosg)));
+  const j3=Math.PI-(j1+j2);          // keep gripper down
+  return clampJ([j0,j1,j2,j3,0]);
+}
+
+/* ================= scene state ================= */
+const cam={yaw:0.8,pitch:0.5,dist:110,target:[0,22,0],fov:42};
+const scene={grid:true,gridSize:60,gridCell:10,bg:'#F5F5F4'};
+
+const joint=[0,0.6,1.0,Math.PI-(0.6+1.0),0]; // home
+let grip=1; // 1=open, 0=closed
+
+const cubes=[
+  {pos:[26,4,14],size:8,color:'#D97706',held:false,scored:false},
+  {pos:[-22,4,22],size:8,color:'#0284C7',held:false,scored:false},
+  {pos:[34,4,-18],size:8,color:'#E11D48',held:false,scored:false},
+];
+const zones=[
+  {pos:[-34,0.35,-26],r:15,color:'#16A34A'},
+  {pos:[38,0.35,32],r:13,color:'#0D9488'},
+];
+
+function armObjects(){
+  const objs=[];
+  // floor + round platform
+  objs.push({mesh:E.mesh.box(130,1.6,130),pos:[0,-0.8,0],rot:[0,0,0],color:'#EFEDEA',noShadow:true});
+  objs.push({mesh:E.mesh.cylinder(34,1.2,30),pos:[0,0.6,0],rot:[0,0,0],color:'#E7E0D5',noShadow:true});
+  // base
+  objs.push({mesh:E.mesh.cylinder(10,3,22),pos:[0,2.1,0],rot:[0,0,0],color:'#57534E'});
+  objs.push({mesh:E.mesh.cylinder(6.5,9,18),pos:[0,8.1,0],rot:[0,0,0],color:'#0D9488'});
+  const m=chain(joint);
+  // joint spheres at pivots (teal caps)
+  objs.push({mesh:E.mesh.sphere(3.6,12,9),pos:[m[1][12],m[1][13],m[1][14]],rot:[0,0,0],color:'#14B8A6',noShadow:true});
+  objs.push({mesh:E.mesh.sphere(3.1,12,9),pos:[m[2][12],m[2][13],m[2][14]],rot:[0,0,0],color:'#14B8A6',noShadow:true});
+  objs.push({mesh:E.mesh.sphere(2.5,12,9),pos:[m[3][12],m[3][13],m[3][14]],rot:[0,0,0],color:'#0D9488',noShadow:true});
+  // upper arm — rounded segment (cylinder) in shoulder frame
+  objs.push(segCyl(m[1],0,LINK.L1/2,0, 3.4,LINK.L1-2, '#0F766E'));
+  // forearm
+  objs.push(segCyl(m[2],0,LINK.L2/2,0, 2.8,LINK.L2-2, '#14B8A6'));
+  // wrist
+  objs.push(segCyl(m[3],0,LINK.L3/2,0, 2.2,LINK.L3-1, '#0D9488'));
+  // gripper palm
+  objs.push(segBox(m[5],0,-1.6,0, 7,2.6,4.5, '#0F766E'));
+  // fingers
+  const g=grip; // 1 open
+  objs.push(segBox(m[5],0,-5.2, 2.2+g*2.6, 1.7,7,1.7, '#115E59'));
+  objs.push(segBox(m[5],0,-5.2,-2.2-g*2.6, 1.7,7,1.7, '#115E59'));
+  return objs;
+}
+function segCyl(mat,px,py,pz, r,h,color){
+  const local=E.M.mul(mat,E.M.translate(px,py,pz));
+  return {mesh:E.mesh.cylinder(r,h,14),mat:local,color,pos:[mat[12],mat[13],mat[14]]};
+}
+function segBox(mat,px,py,pz, w,h,d,color){
+  // place box at local offset (px,py,pz) of frame mat
+  const local=E.M.mul(mat,E.M.translate(px,py,pz));
+  return {mesh:E.mesh.box(w,h,d),mat:local,color,pos:[mat[12],mat[13],mat[14]]};
+}
+function sceneObjects(){
+  const objs=armObjects();
+  for(const z of zones)
+    objs.push({mesh:E.mesh.cylinder(z.r,0.8,24),pos:z.pos,rot:[0,0,0],color:z.color,noShadow:true});
+  if(ghostTarget){
+    objs.push({mesh:E.mesh.sphere(2.6,10,8),pos:ghostTarget,rot:[0,0,0],color:'#5EEAD4',noShadow:true});
+    objs.push({mesh:E.mesh.sphere(1.1,8,6),pos:ghostTarget,rot:[0,0,0],color:'#0D9488',noShadow:true});
+  }
+  for(const c of cubes){
+    if(c.held){
+      const t=chain(joint)[5];
+      const pos=[t[12],t[13]-6,t[14]];
+      c.pos=pos;
+      objs.push({mesh:E.mesh.box(c.size,c.size,c.size),pos,rot:[0,0,0],color:c.color});
+    }else{
+      objs.push({mesh:E.mesh.box(c.size,c.size,c.size),pos:c.pos,rot:[0,0,0],color:c.color});
+    }
+  }
+  return objs;
+}
+
+/* ================= render & camera ================= */
+const canvas=$('armCanvas'), ctx=canvas.getContext('2d');
+let renderInfo=null;
+function render(){
+  renderInfo=E.render(ctx,canvas.clientWidth,canvas.clientHeight,cam,{objects:sceneObjects(),...scene});
+}
+E.bindOrbit(canvas,cam,{
+  onChange(){render();},
+  onPick(x,y){
+    return renderInfo?E.pick({objects:sceneObjects()},cam,x,y,canvas.clientWidth,canvas.clientHeight,renderInfo.projPt):null;
+  },
+  onDragStart(obj,x,y){
+    if(!dragMode)return false;
+    dragTCP=true;
+    return true; // consume → we do IK drag
+  },
+  onDragMove(x,y){
+    if(!dragTCP)return;
+    // plane facing camera through current TCP
+    const t=tcpOf(joint);
+    const {fwd}=E.cam.camAxes(cam);
+    const nrm=E.V.norm([fwd[0],0,fwd[2]]);
+    const {eye,dir}=E.cam.screenRay(cam,x,y,canvas.clientWidth,canvas.clientHeight);
+    const denom=E.V.dot(dir,nrm);
+    if(Math.abs(denom)<1e-4)return;
+    const tHit=E.V.dot(E.V.sub(t,eye),nrm)/denom;
+    if(tHit<0)return;
+    const p=E.V.add(eye,E.V.mul(dir,tHit));
+    p[1]=Math.max(6,Math.min(64,p[1]));
+    p[0]=Math.max(-64,Math.min(64,p[0]));
+    p[2]=Math.max(-64,Math.min(64,p[2]));
+    ghostTarget=[p[0],p[1],p[2]];
+    const j=ikTo(p[0],p[1],p[2]);
+    for(let i=0;i<4;i++)joint[i]=j[i];
+    syncJoints();render();
+  },
+  onDragEnd(){dragTCP=false;ghostTarget=null;}
+});
+let dragTCP=false, dragMode=true, ghostTarget=null;
+new ResizeObserver(render).observe(canvas.parentElement);
+
+/* ================= joint sliders ================= */
+const JNAMES=[
+  ['বেস ঘূর্ণন · J0',-180,180],
+  ['শোল্ডার · J1',-90,162],
+  ['এলবো · J2',-14,190],
+  ['রিস্ট পিচ · J3',-180,180],
+  ['রিস্ট রোল · J4',-180,180],
+];
+function renderJoints(){
+  const L=$('jointList'); L.innerHTML='';
+  JNAMES.forEach(([name,mn,mx],i)=>{
+    const row=document.createElement('div');
+    row.className='joint-row';
+    row.innerHTML=`<div class="joint-top"><b>${name}</b><span id="jv${i}">0°</span></div>
+      <input type="range" id="js${i}" min="${mn}" max="${mx}" step="1" value="0">`;
+    L.appendChild(row);
+  });
+  JNAMES.forEach(([name,mn,mx],i)=>{
+    $('js'+i).addEventListener('input',e=>{
+      joint[i]=RAD(parseFloat(e.target.value));
+      syncJoints();render();
+    });
+  });
+  // gripper slider
+  const g=document.createElement('div');
+  g.className='joint-row';
+  g.innerHTML=`<div class="joint-top"><b>গ্রিপার · J5</b><span id="jv5">খোলা</span></div>
+    <input type="range" id="js5" min="0" max="100" step="1" value="100">`;
+  L.appendChild(g);
+  $('js5').addEventListener('input',e=>{
+    const v=parseFloat(e.target.value)/100;
+    const closing=v<0.5;
+    setGrip(v);
+    if(closing)tryPick(); else tryDrop();
+  });
+}
+function setGrip(v){grip=v;$('jv5').textContent=v>0.5?'খোলা':'বন্ধ';$('gripState').textContent=v>0.5?'খোলা':'বন্ধ';}
+function syncJoints(){
+  JNAMES.forEach((_,i)=>{
+    const deg=Math.round(DEG(joint[i]));
+    const s=$('js'+i); if(s&&document.activeElement!==s)s.value=deg;
+    const v=$('jv'+i); if(v)v.textContent=deg+'°';
+  });
+  const t=tcpOf(joint);
+  $('tcpX').textContent=t[0].toFixed(1);
+  $('tcpY').textContent=t[1].toFixed(1);
+  $('tcpZ').textContent=t[2].toFixed(1);
+  $('cubesHeld').textContent=cubes.filter(c=>c.held).length;
+  $('cubesPlaced').textContent=cubes.filter(c=>c.scored).length;
+}
+function tryPick(){
+  if(grip>0.5)return;
+  const t=tcpOf(joint);
+  for(const c of cubes){
+    if(c.held)continue;
+    const d=Math.hypot(c.pos[0]-t[0],c.pos[2]-t[2]);
+    if(d<18&&Math.abs(c.pos[1]+c.size/2-t[1])<16){
+      c.held=true;toast('ঘন ধরা হলো');break;
+    }
+  }
+}
+function tryDrop(){
+  if(grip<=0.5)return;
+  for(const c of cubes){
+    if(!c.held)continue;
+    c.held=false;
+    c.pos=[c.pos[0],c.size/2,c.pos[2]];
+    for(const z of zones){
+      if(Math.hypot(c.pos[0]-z.pos[0],c.pos[2]-z.pos[2])<z.r){
+        if(!c.scored){c.scored=true;toast('ঘন জোনে রাখা হলো ✓');}
+      }
+    }
+    break;
+  }
+}
+
+/* ================= pose library ================= */
+const poseLib=[{name:'হোম',j:[0,0.6,1.0,Math.PI-1.6,0]}];
+function renderPoseLib(){
+  const L=$('poseLib'); L.innerHTML='';
+  poseLib.forEach((p,i)=>{
+    const d=document.createElement('button');
+    d.className='chip teal';
+    d.textContent='✦ '+p.name;
+    d.title='ক্লিক: রোবোটে পাঠান';
+    d.onclick=()=>{goPose(p.j);toast(p.name+' পোজে গেল');};
+    L.appendChild(d);
+  });
+}
+$('btnCapture').onclick=()=>{
+  const name='পোজ '+(poseLib.length);
+  poseLib.push({name,j:joint.slice()});
+  renderPoseLib();toast('পোজ সেভ হয়েছে');
+};
+
+/* ================= program blocks ================= */
+let program=[
+  {type:'comment',text:'উদাহরণ: সামনে এগিয়ে হাত নাড়া'},
+  {type:'moveJ',pose:[0,0.9,1.5,Math.PI-2.4,0.6],speed:1},
+  {type:'moveJ',pose:[0,0.9,1.5,Math.PI-2.4,-0.6],speed:1},
+  {type:'wait',ms:300},
+];
+const PLIMITS={j0:LIMITS[0],j1:LIMITS[1],j2:LIMITS[2],j3:LIMITS[3],j4:LIMITS[4]};
+
+function progBlockEl(b,ctxList,idx,depth){
+  const el=document.createElement('div');
+  el.style.cssText='background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px';
+  let inner='';
+  if(b.type==='moveJ'){
+    const degs=b.pose.slice(0,5).map(v=>Math.round(DEG(v)));
+    inner=`<div style="font-weight:700;font-size:12.5px;color:var(--teal-d);margin-bottom:5px">MoveJ — জয়েন্ট পোজ</div>
+      <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px">
+        ${degs.map((d,i)=>`<span class="chip" style="padding:3px 7px;font-size:10.5px">J${i}=${d}°</span>`).join('')}
+      </div>`;
+  }else if(b.type==='grip'){
+    inner=`<div style="font-weight:700;font-size:12.5px;color:var(--green)">গ্রিপার: <select class="field" style="display:inline-flex;width:110px;padding:3px 8px" data-k="v">
+      <option value="open" ${b.v==='open'?'selected':''}>খোলো</option>
+      <option value="close" ${b.v==='close'?'selected':''}>বন্ধ</option></select></div>`;
+  }else if(b.type==='wait'){
+    inner=`<div style="font-weight:700;font-size:12.5px">⏱ অপেক্ষা: <span class="slot-num" style="background:var(--bg2);border-color:var(--line2)"><input type="number" value="${b.ms}" data-k="ms" style="color:var(--ink);width:60px"> <small style="opacity:.7">ms</small></span></div>`;
+  }else if(b.type==='comment'){
+    inner=`<div style="font-size:12px;color:var(--muted);font-weight:600">✏ <input type="text" value="${b.text}" data-k="text" style="border:none;background:transparent;outline:none;width:80%;font-size:12px;color:var(--muted)"></div>`;
+  }else if(b.type==='repeat'){
+    inner=`<div style="font-weight:700;font-size:12.5px;color:var(--amber);margin-bottom:5px">🔁 <span class="slot-num" style="background:var(--amber-l);border-color:transparent;color:var(--amber)"><input type="number" value="${b.n}" data-k="n" style="color:var(--amber);width:52px"> <small>বার</small></span> পুনরাবৃত্তি</div>
+      <div class="c-body" style="background:var(--bg2);border-left-color:var(--amber)"></div>
+      <button class="btn btn-ghost btn-sm" data-act="addinner" style="margin-top:6px">+ ভেতরে পোজ</button>`;
+  }
+  el.innerHTML=inner+`
+    <div style="display:flex;gap:4px;margin-top:8px">
+      ${b.type==='moveJ'?`<button class="btn btn-ghost btn-sm" data-act="torobot">↻ রোবোটে</button><button class="btn btn-ghost btn-sm" data-act="fromrobot">📸 রোবোট থেকে</button>`:''}
+      <span style="flex:1"></span>
+      <button class="btn btn-ghost btn-icon btn-sm" data-act="up">↑</button>
+      <button class="btn btn-ghost btn-icon btn-sm" data-act="down">↓</button>
+      <button class="btn btn-ghost btn-icon btn-sm" data-act="dup">⧉</button>
+      <button class="btn btn-danger btn-icon btn-sm" data-act="del">✕</button>
+    </div>`;
+  if(b.type==='repeat'){
+    const body=el.querySelector('.c-body');
+    if(!b.children.length)body.innerHTML='<div class="empty" style="padding:8px;font-size:11px">ভেতরে পোজ যোগ করুন</div>';
+    b.children.forEach((c,ci)=>body.appendChild(progBlockEl(c,b.children,ci,depth+1)));
+  }
+  el.addEventListener('click',e=>{
+    const btn=e.target.closest('button[data-act]');
+    if(!btn)return;
+    const act=btn.dataset.act;
+    const i=ctxList.indexOf(b);
+    if(act==='del'){ctxList.splice(i,1);}
+    if(act==='up'&&i>0){ctxList.splice(i,1);ctxList.splice(i-1,0,b);}
+    if(act==='down'&&i<ctxList.length-1){ctxList.splice(i,1);ctxList.splice(i+1,0,b);}
+    if(act==='dup'){ctxList.splice(i+1,0,JSON.parse(JSON.stringify(b)));}
+    if(act==='torobot'){goPose(b.pose.slice());}
+    if(act==='fromrobot'){b.pose=joint.slice();toast('রোবোটের পোজ ব্লকে বসানো হলো');}
+    if(act==='addinner'){b.children.push({type:'moveJ',pose:joint.slice(),speed:1});}
+    renderProg();
+  });
+  el.addEventListener('input',e=>{
+    const k=e.target.dataset.k;
+    if(!k)return;
+    if(k==='ms')b.ms=parseFloat(e.target.value)||0;
+    else if(k==='n')b.n=Math.max(1,parseInt(e.target.value)||1);
+    else if(k==='text')b.text=e.target.value;
+    else if(k==='v')b.v=e.target.value;
+    else if(k.startsWith('j')){}
+    renderProgSummary();
+  });
+  el.addEventListener('change',e=>{
+    if(e.target.dataset.k==='v')b.v=e.target.value;
+  });
+  return el;
+}
+function renderProgSummary(){}
+function renderProg(){
+  const L=$('progList'); L.innerHTML='';
+  $('progEmpty').style.display=program.length?'none':'';
+  program.forEach((b,i)=>L.appendChild(progBlockEl(b,program,i,0)));
+}
+document.querySelectorAll('[data-add]').forEach(btn=>{
+  btn.onclick=()=>{
+    const t=btn.dataset.add;
+    if(t==='moveJ')program.push({type:'moveJ',pose:joint.slice(),speed:1});
+    if(t==='grip')program.push({type:'grip',v:'open'});
+    if(t==='wait')program.push({type:'wait',ms:400});
+    if(t==='repeat')program.push({type:'repeat',n:2,children:[{type:'moveJ',pose:joint.slice(),speed:1}]});
+    if(t==='comment')program.push({type:'comment',text:'নোট'});
+    renderProg();
+  };
+});
+
+/* ================= animation ================= */
+let running=false,abort=false,animSpeed=1;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function ease(t){return t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;}
+function goPose(target,speedFactor){
+  return new Promise(resolve=>{
+    const start=joint.slice();
+    const dist=Math.max(...target.map((v,i)=>Math.abs(v-start[i])));
+    const dur=Math.max(280,dist/(1.6*(speedFactor||animSpeed)))*1.0;
+    const t0=performance.now();
+    (function step(){
+      if(abort){resolve();return;}
+      const u=Math.min(1,(performance.now()-t0)/dur);
+      const e=ease(u);
+      for(let i=0;i<5;i++)joint[i]=start[i]+(target[i]-start[i])*e;
+      syncJoints();render();
+      if(u<1)requestAnimationFrame(step); else resolve();
+    })();
+  });
+}
+async function gripTo(close){
+  const target=close?0:1;
+  const start=grip;
+  const t0=performance.now();
+  await new Promise(resolve=>{
+    (function step(){
+      if(abort){resolve();return;}
+      const u=Math.min(1,(performance.now()-t0)/260);
+      setGrip(start+(target-start)*u);
+      render();
+      if(u<1)requestAnimationFrame(step); else resolve();
+    })();
+  });
+  if(close)tryPick(); else tryDrop();
+  close?E.sfx.grip():E.sfx.drop();
+  syncJoints();render();
+}
+async function runBlocks(list,depth){
+  for(const b of list||program){
+    if(abort)return;
+    if(b.type==='moveJ'){
+      const p=b.pose.slice(0,5);
+      await goPose(p,(b.speed||1)*animSpeed);
+    }else if(b.type==='grip'){
+      await gripTo(b.v==='close');
+    }else if(b.type==='wait'){
+      await wait(b.ms);
+    }else if(b.type==='repeat'){
+      for(let i=0;i<b.n;i++){if(abort)return;await runBlocks(b.children,depth+1);}
+    }else if(b.type==='comment'){
+      toast('✏ '+b.text);
+      await wait(250);
+    }
+  }
+}
+$('btnRun').onclick=async()=>{
+  if(running)return;
+  running=true;abort=false;
+  $('runDot').className='dot run';$('runStatus').textContent='চলছে…';
+  E.sfx.run();
+  await runBlocks(program);
+  running=false;
+  if(!abort){$('runDot').className='dot';$('runStatus').textContent='সম্পন্ন ✓';toast('প্রোগ্রাম শেষ!');E.sfx.done();}
+  else{$('runDot').className='dot';$('runStatus').textContent='থামানো';}
+};
+$('btnStop').onclick=()=>{
+  abort=true;running=false;
+  $('runDot').className='dot';$('runStatus').textContent='থামানো';
+};
+$('segSpeed').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  $('segSpeed').querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); animSpeed=parseFloat(b.dataset.sp);
+});
+
+/* ================= examples ================= */
+function poseAt(x,y,z,roll){
+  const j=ikTo(x,y,z);
+  j[4]=roll||0;
+  return j;
+}
+const EXAMPLES={
+  wave(){
+    return [
+      {type:'comment',text:'হাত নাড়ানো — MoveJ ধাপ'},
+      {type:'moveJ',pose:[0,1.0,1.4,Math.PI-2.4,0.8],speed:1},
+      {type:'moveJ',pose:[0,1.0,1.4,Math.PI-2.4,-0.8],speed:1},
+      {type:'moveJ',pose:[0,1.0,1.4,Math.PI-2.4,0.8],speed:1},
+      {type:'moveJ',pose:[0,0.6,1.0,Math.PI-1.6,0],speed:1},
+    ];
+  },
+  pick(){
+    return [
+      {type:'comment',text:'পিক অ্যান্ড প্লেস — কমলা ঘন → সবুজ জোন'},
+      {type:'grip',v:'open'},
+      {type:'moveJ',pose:poseAt(26,26,14),speed:1},
+      {type:'moveJ',pose:poseAt(26,12,14),speed:0.6},
+      {type:'grip',v:'close'},
+      {type:'moveJ',pose:poseAt(26,28,14),speed:0.8},
+      {type:'moveJ',pose:poseAt(-34,26,-26),speed:1},
+      {type:'moveJ',pose:poseAt(-34,11,-26),speed:0.6},
+      {type:'grip',v:'open'},
+      {type:'moveJ',pose:[0,0.6,1.0,Math.PI-1.6,0],speed:1},
+    ];
+  },
+  stack(){
+    return [
+      {type:'comment',text:'স্ট্যাক — দুই ঘন একের উপর এক'},
+      {type:'grip',v:'open'},
+      {type:'moveJ',pose:poseAt(-22,26,22),speed:1},
+      {type:'moveJ',pose:poseAt(-22,11,22),speed:0.6},
+      {type:'grip',v:'close'},
+      {type:'moveJ',pose:poseAt(-22,30,22),speed:0.8},
+      {type:'moveJ',pose:poseAt(26,26,14),speed:1},
+      {type:'moveJ',pose:poseAt(26,15,14),speed:0.6},
+      {type:'grip',v:'open'},
+      {type:'moveJ',pose:[0,0.6,1.0,Math.PI-1.6,0],speed:1},
+    ];
+  },
+  sort(){
+    return [
+      {type:'comment',text:'রং বাছাই — নীল ঘন → ডান জোন'},
+      {type:'grip',v:'open'},
+      {type:'moveJ',pose:poseAt(-22,26,22),speed:1},
+      {type:'moveJ',pose:poseAt(-22,11,22),speed:0.6},
+      {type:'grip',v:'close'},
+      {type:'moveJ',pose:poseAt(-22,30,22),speed:0.8},
+      {type:'moveJ',pose:poseAt(38,24,32),speed:1},
+      {type:'moveJ',pose:poseAt(38,11,32),speed:0.6},
+      {type:'grip',v:'open'},
+      {type:'moveJ',pose:[0,0.6,1.0,Math.PI-1.6,0],speed:1},
+    ];
+  },
+};
+document.querySelectorAll('[data-ex]').forEach(m=>{
+  m.onclick=()=>{
+    const ex=EXAMPLES[m.dataset.ex];
+    if(!ex)return;
+    program=ex();
+    renderProg();
+    switchTab('prog');
+    toast('উদাহরণ লোড হয়েছে');
+  };
+});
+
+/* ================= tabs / actions ================= */
+function switchTab(t){
+  $('rightTabs').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
+  $('tabJoints').style.display=t==='joints'?'':'none';
+  $('tabProg').style.display=t==='prog'?'':'none';
+  $('tabEx').style.display=t==='ex'?'':'none';
+}
+$('rightTabs').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(b)switchTab(b.dataset.tab);
+});
+
+$('btnNew').onclick=()=>{
+  if(!confirm('নতুন খালি প্রোগ্রাম?'))return;
+  program=[];renderProg();
+};
+$('btnSave').onclick=()=>{
+  store.set('rocksi_program',JSON.stringify(program));
+  store.set('rocksi_poses',JSON.stringify(poseLib));
+  toast('সেভ হয়েছে');
+};
+$('btnLoad').onclick=()=>{
+  const s=store.get('rocksi_program');
+  if(!s){toast('সেভ করা প্রোগ্রাম নেই','err');return;}
+  try{
+    program=JSON.parse(s);
+    const pl=store.get('rocksi_poses');
+    if(pl)poseLib.splice(0,poseLib.length,...JSON.parse(pl));
+    renderProg();renderPoseLib();toast('লোড হয়েছে');
+  }catch(e){toast('লোড ব্যর্থ','err');}
+};
+$('toolDrag').onclick=function(){
+  dragMode=!dragMode;
+  this.classList.toggle('on',dragMode);
+  toast('গ্রিপার ড্র্যাগ '+(dragMode?'চালু':'বন্ধ')+' — এখন ক্লিকে সিলেক্ট/ঘোরানো');
+};
+$('toolFrame').onclick=()=>{
+  cam.target=[0,22,0];cam.dist=110;render();
+};
+window.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  if(e.key==='f'||e.key==='F')$('toolFrame').click();
+  if(e.key===' '){e.preventDefault();running?$('btnStop').click():$('btnRun').click();}
+  if(e.key==='g'||e.key==='G')gripTo(grip>0.5);
+});
+
+/* ================= init ================= */
+renderJoints();
+renderPoseLib();
+renderProg();
+syncJoints();
+setGrip(1);
+render();
+E.loop(()=>render());
+setTimeout(()=>{const h=$('vpHint');if(h)h.style.opacity='0';},10000);
+if(!store.get('rocksi_tour')){
+  $('helpModal').classList.add('show');
+  store.set('rocksi_tour','1');
+}
+$('btnHelp').onclick=()=>$('helpModal').classList.add('show');
+$('btnHelpClose').onclick=()=>$('helpModal').classList.remove('show');
+})();
+
+</script>
+</body>
+</html>

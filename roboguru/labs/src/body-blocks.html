@@ -1,0 +1,143 @@
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <div class="brand-mark">R</div>
+      <div>
+        <div class="brand-name">RoboGuru <span>ল্যাব</span></div>
+        <div class="brand-sub">ব্লক-সিম · প্রোগ্রামিং সিমুলেটর</div>
+      </div>
+    </a>
+    <nav class="topnav">
+      <a href="constructa.html">কনস্ট্রাক্টা</a>
+      <a href="blocks-sim.html" class="on">ব্লক-সিম</a>
+      <a href="rocksi.html">রক্সি</a>
+    </nav>
+    <div class="top-actions">
+      <button class="btn btn-ghost btn-sm" id="btnNew">নতুন</button>
+      <button class="btn btn-ghost btn-sm" id="btnSave">সেভ</button>
+      <button class="btn btn-ghost btn-sm" id="btnLoad">লোড</button>
+      <button class="btn btn-primary btn-sm" id="btnHelp">সাহায্য</button>
+    </div>
+  </header>
+  <div class="main">
+    <aside class="panel panel-left" style="width:236px">
+      <div class="panel-head">
+        <h2>কোডিং ব্লক</h2>
+        <p>ব্লক টেনে ওয়ার্কস্পেসে আনুন</p>
+      </div>
+      <div class="panel-body" style="padding:10px">
+        <div class="toolbox-cats" id="toolCats"></div>
+        <div id="toolList"></div>
+      </div>
+    </aside>
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+      <div class="panel-head" style="background:var(--surface);display:flex;align-items:center;gap:10px">
+        <div>
+          <h2>আমার প্রোগ্রাম</h2>
+          <p>ব্লকগুলো টেনে সাজান · সংখ্যায় ক্লিক করে বদলান</p>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:7px">
+          <button class="btn btn-ghost btn-sm" id="btnDupBlock" title="শেষ ব্লক কপি">কপি শেষ</button>
+          <button class="btn btn-danger btn-sm" id="btnClearProg">খালি</button>
+        </div>
+      </div>
+      <div class="workspace-wrap" style="flex:1;display:flex;min-height:0">
+        <div class="workspace" id="workspace"></div>
+      </div>
+      <div class="runbar">
+        <button class="btn btn-primary" id="btnRun">▶ চালাও</button>
+        <button class="btn btn-ghost" id="btnPause">⏸</button>
+        <button class="btn btn-ghost" id="btnStep">⏭ এক ধাপ</button>
+        <button class="btn btn-danger" id="btnStop">■ থামাও</button>
+        <div class="tabs" style="margin-left:8px">
+          <button class="on" data-speed="1">1×</button>
+          <button data-speed="2">2×</button>
+          <button data-speed="4">4×</button>
+        </div>
+        <div class="run-status"><div class="dot" id="runDot"></div><span id="runStatus">প্রস্তুত</span></div>
+      </div>
+    </div>
+    <aside class="panel panel-right" style="width:376px">
+      <div class="panel-head" style="padding-bottom:8px">
+        <div class="tabs" id="rightTabs">
+          <button class="on" data-tab="sim">সিমুলেশন</button>
+          <button data-tab="code">কোড</button>
+          <button data-tab="tel">টেলিমেট্রি</button>
+          <button data-tab="mission">মিশন</button>
+        </div>
+      </div>
+      <div class="panel-body" style="display:flex;flex-direction:column;gap:10px">
+        <div id="tabSim" style="display:flex;flex-direction:column;gap:10px">
+          <div style="position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--line);height:300px">
+            <canvas id="simCanvas" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>
+          </div>
+          <div class="pose-grid">
+            <div class="pose-cell"><div class="v" id="rX">0</div><div class="l">X (cm)</div></div>
+            <div class="pose-cell"><div class="v" id="rY">0</div><div class="l">Y (cm)</div></div>
+            <div class="pose-cell"><div class="v" id="rTh">0°</div><div class="l">কোণ</div></div>
+          </div>
+          <div class="pose-grid">
+            <div class="pose-cell"><div class="v" id="rDist">—</div><div class="l">সামনে (cm)</div></div>
+            <div class="pose-cell"><div class="v" id="rLine">—</div><div class="l">লাইন সেন্সর</div></div>
+            <div class="pose-cell"><div class="v" id="rGrip">খোলা</div><div class="l">গ্রিপার</div></div>
+          </div>
+          <div class="section-label">লাইভ টেলিমেট্রি</div>
+          <div class="telemetry" id="telShort" style="height:110px"><div class="t-h">— Telemetry —</div></div>
+        </div>
+        <div id="tabCode" style="display:none;flex-direction:column;gap:10px;flex:1;min-height:0">
+          <div class="tabs" id="langTabs" style="align-self:flex-start">
+            <button class="on" data-lang="py">Python</button>
+            <button data-lang="java">Java (FTC)</button>
+          </div>
+          <pre class="code-pane" id="codePane" style="min-height:300px"></pre>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-soft btn-sm" id="btnCopyCode" style="flex:1">কপি</button>
+            <button class="btn btn-ghost btn-sm" id="btnDlCode" style="flex:1">ডাউনলোড</button>
+          </div>
+        </div>
+        <div id="tabTel" style="display:none;flex:1;min-height:0">
+          <div class="telemetry" id="telFull" style="height:calc(100vh - 210px)"><div class="t-h">— Telemetry —</div></div>
+        </div>
+        <div id="tabMission" style="display:none">
+          <div class="mission on" data-m="m1">
+            <h4>মিশন ১ · ঘন সংগ্রহ <span class="chip teal">৩০ পয়েন্ট</span></h4>
+            <p>দুটি সবুজ ঘনকে (cube) সবুজ বৃত্তের জোনে টেনে আনুন। গ্রিপার বন্ধ করে ঘন ধরুন।</p>
+          </div>
+          <div class="mission" data-m="m2">
+            <h4>মিশন ২ · লাইন ফলো <span class="chip amber">২৫ পয়েন্ট</span></h4>
+            <p>কালো লাইন ধরে সামনে এগোন — if লাইন ব্লক দিয়ে বাঁক নিন। লাইন শেষ পর্যন্ত পৌঁছান।</p>
+          </div>
+          <div class="mission" data-m="m3">
+            <h4>মিশন ৩ · বাধা এড়ানো <span class="chip">২০ পয়েন্ট</span></h4>
+            <p>সামনের বাধা সেন্সর দিয়ে শনাক্ত করে if দূরত্ব ব্লক দিয়ে ঘুরে এড়িয়ে যান। দেয়ালে আঘাত নয়।</p>
+          </div>
+          <div class="hr"></div>
+          <div class="pose-grid">
+            <div class="pose-cell"><div class="v" id="mScore">0</div><div class="l">স্কোর</div></div>
+            <div class="pose-cell"><div class="v" id="mHit">0</div><div class="l">সংঘর্ষ</div></div>
+            <div class="pose-cell"><div class="v" id="mTime">0.0</div><div class="l">সময় (s)</div></div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal-veil" id="helpModal">
+  <div class="modal">
+    <h3>ব্লক-সিম — দ্রুত শেখা</h3>
+    <p class="sub">ব্লক জোড়া লাগিয়ে রোবোটকে প্রোগ্রাম করুন — কোড নিজে নিজেই তৈরি হবে।</p>
+    <div class="tour-steps">
+      <div class="tour-step"><div class="tour-num">1</div><div><b>ব্লক যোগ করুন</b> — বাঁ প্যানেল থেকে ব্লক টেনে মাঝখানে ছাড়ুন।</div></div>
+      <div class="tour-step"><div class="tour-num">2</div><div><b>সংখ্যা বদলান</b> — ব্লকের রঙিন সংখ্যায় ক্লিক করে দূরত্ব/কোণ দিন।</div></div>
+      <div class="tour-step"><div class="tour-num">3</div><div><b>লুপ ও শর্ত</b> — repeat ব্লকের ভেতর ব্লক ছাড়ুন; if ব্লকে সেন্সরের শর্ত দিন।</div></div>
+      <div class="tour-step"><div class="tour-num">4</div><div><b>চালাও</b> — ▶ চাপুন; সিমুলেশনে রোবোট চলবে, টেলিমেট্রি দেখাবে, কোড ট্যাবে প্রোগ্রাম আসবে।</div></div>
+      <div class="tour-step"><div class="tour-num">5</div><div><b>মিশন</b> — ডান প্যানেলের মিশন ট্যাব থেকে চ্যালেঞ্জ বেছে নিন ও স্কোর করুন!</div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="btnHelpClose">শুরু করি!</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>

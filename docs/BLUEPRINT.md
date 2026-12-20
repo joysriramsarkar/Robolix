@@ -93,6 +93,8 @@ Android (Compose) ─┘                     └─ AI Tutor (LLM + RAG)
 
 এর সাথে **Android অ্যাপ (রোবোটিক্স ল্যাব)** মনোরেপোর `android/`-এ আছে — Robolix রিপো থেকে গিট ইতিহাসসহ আনা Kotlin + Jetpack Compose অ্যাপ: ৬টি ট্র্যাকের ২৮টি পাঠ, ৬টি সিমুলেটর (মডুলার ওয়ার্কবেঞ্চ, সার্কিট, রোবট এরিনা, ২-DOF আর্ম, PID, লজিক গেট), ৬টি প্রজেক্ট, ২৪টি কুইজ, কম্পোনেন্ট টুলকিট ও Room-এ সংরক্ষিত অগ্রগতি। ওয়েব ও Android এখনো আলাদা কনটেন্ট সেট ব্যবহার করে; শেয়ার্ড কনটেন্ট প্যাকেজ পরের ধাপ।
 
+**RoboGuru ওয়ার্কস্পেস** `roboguru/`-এ আরও একটি সেট রাখে — Flutter অ্যাপ (Android + Web), FastAPI ব্যাকএন্ড, ১৭ মডিউল · ১৭৩ পাঠের কারিকুলাম JSON, ২D সিমুলেটর ও তিনটি ইন্টারঅ্যাকটিভ ল্যাব, এবং ২৩ খণ্ড · ২৬৫ ফাইলের বাংলা জ্ঞানভাণ্ডার।
+
 | স্তর | বিষয় | পাঠ |
 |---|---|---|
 | ০ | ভিত্তি | রোবটের বেসিক, ভেক্টর ও গতি, প্রথম Python ল্যাব |
@@ -220,6 +222,12 @@ android/                Android (Gradle) অ্যাপ
     ui/screens/         Home, Learn, SimLab, Toolkit, Projects, Quiz
     ui/simulators/      ওয়ার্কবেঞ্চ, সার্কিট, এরিনা, আর্ম, PID, লজিক গেট
   app/src/test/         JVM + Robolectric টেস্ট
+roboguru/               RoboGuru ওয়ার্কস্পেস
+  curriculum/           ১৭ মডিউল · ১৭৩ পাঠের JSON
+  knowledge/            ২৩ খণ্ডের বাংলা জ্ঞানভাণ্ডার
+  sim-web/ labs/        HTML/JS সিমুলেটর ও ইন্টারঅ্যাকটিভ ল্যাব
+  app/                  Flutter অ্যাপ (Android + Web)
+  backend/              FastAPI স্কেলেটন
 docs/BLUEPRINT.md       এই নথি
 ```
 

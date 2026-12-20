@@ -1,9 +1,10 @@
 # রোবোপথ (RoboPath)
 
-বাংলা ভাষায় রোবটিক্স শেখার ইন্টারঅ্যাকটিভ মনোরেপো — একই ভিশনের দুটি অ্যাপ:
+বাংলা ভাষায় রোবটিক্স শেখার ইন্টারঅ্যাকটিভ মনোরেপো — একই ভিশনের তিনটি সাবপ্রজেক্ট:
 
 - **ওয়েব অ্যাপ (রোবোপথ)** — Next.js, রিপোর রুটে: ৯টি স্তরের পাঠ ও কুইজ, ব্রাউজারেই চলা Python সিমুলেটর, আর হাতে-কলমে সার্কিট ওয়ার্কশপ।
 - **Android অ্যাপ (রোবোটিক্স ল্যাব / Robolix)** — Kotlin + Jetpack Compose, `android/` ফোল্ডারে: ৬টি ট্র্যাকের ২৮টি পাঠ, ৬টি সিমুলেটর, প্রজেক্ট, কুইজ ও টুলকিট।
+- **RoboGuru ওয়ার্কস্পেস** — Flutter অ্যাপ, FastAPI ব্যাকএন্ড, ২D সিমুলেটর, ইন্টারঅ্যাকটিভ ল্যাব ও ২৩ খণ্ডের জ্ঞানভাণ্ডার, `roboguru/` ফোল্ডারে।
 
 ## ওয়েব অ্যাপের বৈশিষ্ট্য
 
@@ -21,6 +22,16 @@
 - **৬টি প্রজেক্ট ব্লুপ্রিন্ট ও ২৪টি কুইজ প্রশ্ন**, ১২টি কম্পোনেন্ট, ১২টি কোড স্নিপেট ও ১৬টি ওপেন-সোর্স রিসোর্স।
 - **অগ্রগতি Room ডেটাবেসে** ডিভাইসে সংরক্ষিত; বাংলা ইন্টারফেস (হিন্দ সিলিগুড়ি ফন্ট) ও ডার্ক/লাইট থিম।
 
+## RoboGuru ওয়ার্কস্পেসের বৈশিষ্ট্য (`roboguru/`)
+
+- **২D রোবট সিমুলেটর** (`sim-web/index.html`): ফিজিক্স, সেন্সর, PID, কোড স্যান্ডবক্স ও ৮টি লেভেল — একটিই HTML ফাইল, কোনো সেটআপ ছাড়াই ব্রাউজারে চলে।
+- **তিনটি ইন্টারঅ্যাকটিভ ল্যাব** (`labs/`): কনস্ট্রাক্টা (3D রোবট বিল্ডার), ব্লক-সিম (প্রোগ্রামিং সিমুলেটর) ও রক্সি (রোবট আর্ম সিমুলেটর)।
+- **Flutter অ্যাপ** (`app/`): Android + Web, একই Dart সিম ইঞ্জিন (PID, ওয়ার্ল্ড, ফিজিক্স)।
+- **FastAPI ব্যাকএন্ড** (`backend/`): JWT auth, কারিকুলাম API, অ্যাটেম্পট, লিডারবোর্ড, কুইজ, প্রগ্রেস সিঙ্ক ও মেন্টর স্টাব (SQLite)।
+- **কারিকুলাম** (`curriculum/`): ১৭ মডিউল · ১৭৩ পাঠ · ৮টি সিম চ্যালেঞ্জ + রিসোর্স তালিকা (Flutter অ্যাসেটেও একই কপি)।
+- **জ্ঞানভাণ্ডার** (`knowledge/`): ২৩ খণ্ড · ২৬৫ ফাইল (~২৪০টি পারমাণবিক বাংলা নোট)।
+- **সম্পূর্ণ ব্লুপ্রিন্ট** (`BLUEPRINT.md`)।
+
 ## প্রযুক্তি
 
 **ওয়েব**
@@ -35,6 +46,11 @@
 - Kotlin 2.4.21, Jetpack Compose (Material 3), Navigation Compose
 - Room 2.7 (অগ্রগতি), Android Gradle Plugin 9.1.1, Gradle 9.3.1
 - minSdk 24, compileSdk 37
+
+**RoboGuru**
+
+- Flutter/Dart (Android + Web), FastAPI + SQLite (Python)
+- স্ট্যাটিক HTML/JavaScript সিমুলেটর ও ল্যাব
 
 ## চালানো
 
@@ -60,6 +76,27 @@ cd android
 ```
 
 বিস্তারিত (ডিবগ কীস্টোর, `.env`, টেস্ট) → [`android/README.md`](android/README.md)।
+
+### RoboGuru
+
+```bash
+# সিমুলেটর ও ল্যাব — কোনো সেটআপ নেই
+# ব্রাউজারে roboguru/sim-web/index.html এবং roboguru/labs/index.html খোলো
+
+# Flutter অ্যাপ
+cd roboguru/app
+flutter pub get
+flutter run -d chrome      # ওয়েব
+flutter run                # Android
+
+# ব্যাকএন্ড
+cd roboguru/backend
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload --port 8000
+```
+
+বিস্তারিত → [`roboguru/README.md`](roboguru/README.md)।
 
 ### স্ক্রিপ্ট (ওয়েব)
 
@@ -124,6 +161,15 @@ android/                Android (Gradle) প্রজেক্ট
     ui/simulators/      ছয়টি সিমুলেটর ও ওয়ার্কবেঞ্চ ইঞ্জিন
     ui/theme/           রং, টাইপোগ্রাফি, থিম
     ui/viewmodel/       RoboticsViewModel
+roboguru/               RoboGuru ওয়ার্কস্পেস
+  BLUEPRINT.md          পূর্ণ নীল নকশা
+  curriculum/           ১৭ মডিউল · ১৭৩ পাঠ · ৮ চ্যালেঞ্জ (JSON)
+  knowledge/            ২৩ খণ্ড · ২৬৫ ফাইলের বাংলা জ্ঞানভাণ্ডার
+  sim-web/index.html    ২D রোবট সিমুলেটর ও কোড স্যান্ডবক্স
+  labs/                 কনস্ট্রাক্টা · ব্লক-সিম · রক্সি (HTML/JS)
+  app/                  Flutter অ্যাপ (Android + Web)
+  backend/              FastAPI স্কেলেটন (SQLite)
+  uploads/              ল্যাবের স্ক্রিনশট
 docs/BLUEPRINT.md       সম্পূর্ণ ভিশন, আর্কিটেকচার ও রোডম্যাপ
 ```
 
@@ -142,8 +188,12 @@ cd android && ./gradlew testDebugUnitTest
 - `tests/simulator.test.ts` — সার্কিট সিমুলেশন, টেমপ্লেট সমাধান ও টেমপ্লেট আইডি যাচাই।
 - `tests/python-labs.test.ts` — আসল Pyodide-এ পাঠের Python কোড চালিয়ে সিমুলেটরে যাচাই (প্রথম ল্যাব ও PID ল্যাবের সমাধান/স্টার্টার)।
 - `android/app/src/test/` — JVM ইউনিট টেস্ট ও Robolectric টেস্ট।
+- `roboguru/` — Flutter ও FastAPI সোর্স আছে, তবে তাদের ডিপেন্ডেন্সি/টেস্ট সেটআপ এই মনোরেপোতে বান্ডল করা নেই; `roboguru/README.md` দেখো।
 
 ## আরও জানতে
 
 - [`docs/BLUEPRINT.md`](docs/BLUEPRINT.md) — ভিশন, কারিকুলাম, আর্কিটেকচার, MVP গ্রহণযোগ্যতা ও রোডম্যাপ।
 - [`android/README.md`](android/README.md) — Android অ্যাপের বিল্ড, টেস্ট ও কাঠামো।
+- [`roboguru/README.md`](roboguru/README.md) — RoboGuru ওয়ার্কস্পেসের সূচি ও দ্রুত শুরু।
+- [`roboguru/BLUEPRINT.md`](roboguru/BLUEPRINT.md) — RoboGuru-এর সম্পূর্ণ নীল নকশা।
+- [`roboguru/knowledge/README.md`](roboguru/knowledge/README.md) — ২৩ খণ্ডের বাংলা জ্ঞানভাণ্ডার।

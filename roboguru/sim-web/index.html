@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoboGuru Simulator — 2D রোবোট সিমুলেটর</title>
+<style>
+  :root{
+    --bg:#0b1220; --panel:#111c30; --panel2:#0e1728; --ink:#e6edf7; --muted:#8fa3bd;
+    --cyan:#22d3ee; --amber:#f59e0b; --green:#34d399; --red:#f87171; --purple:#a78bfa;
+    --line:#1c2c47; --accent:#22d3ee;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);
+    font-family:"Hind Siliguri","Noto Sans Bengali","Segoe UI",system-ui,sans-serif;}
+  header{display:flex;align-items:center;gap:14px;padding:10px 16px;border-bottom:1px solid var(--line);
+    background:linear-gradient(180deg,#0d1626,#0b1220);flex-wrap:wrap}
+  header h1{font-size:18px;margin:0;letter-spacing:.3px}
+  header h1 .tag{color:var(--cyan)}
+  .badge{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;color:var(--muted)}
+  .controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-left:auto}
+  button,select{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;
+    padding:7px 12px;font-size:13px;cursor:pointer;font-family:inherit}
+  button:hover{border-color:var(--accent)}
+  button.primary{background:var(--cyan);color:#04222b;font-weight:700;border:none}
+  button.warn{background:var(--amber);color:#2a1a02;font-weight:700;border:none}
+  button:disabled{opacity:.5;cursor:default}
+  label.slider{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  input[type=range]{width:110px;accent-color:var(--cyan)}
+  main{display:grid;grid-template-columns:minmax(420px,1.6fr) minmax(340px,1fr);gap:12px;padding:12px}
+  @media (max-width:1100px){main{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .card h2{font-size:13px;margin:0;padding:9px 12px;border-bottom:1px solid var(--line);
+    color:var(--muted);font-weight:600;letter-spacing:.4px;display:flex;justify-content:space-between;align-items:center}
+  .card .body{padding:10px 12px}
+  canvas{display:block;width:100%;background:#0a1322;border-radius:10px}
+  #simCanvas{aspect-ratio:16/10}
+  #graphCanvas{aspect-ratio:16/4}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .kv .cell{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+  .kv .t{font-size:10px;color:var(--muted)}
+  .kv .v{font-size:14px;font-weight:700;font-variant-numeric:tabular-nums}
+  .slider-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0}
+  .slider-row .nm{font-size:12px;color:var(--muted);width:110px}
+  .slider-row input{flex:1}
+  .slider-row .val{width:52px;text-align:right;font-size:12px;font-variant-numeric:tabular-nums;color:var(--cyan)}
+  textarea{width:100%;min-height:230px;background:#081020;color:#d7e3f4;border:1px solid var(--line);
+    border-radius:8px;padding:10px;font-family:"JetBrains Mono",Consolas,monospace;font-size:12px;line-height:1.5;resize:vertical}
+  .log{height:120px;overflow:auto;background:#081020;border:1px solid var(--line);border-radius:8px;padding:8px;
+    font-family:monospace;font-size:11.5px;color:#9fb3cc;white-space:pre-wrap}
+  .log .ok{color:var(--green)} .log .err{color:var(--red)} .log .info{color:var(--cyan)}
+  .sensors{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+  .sbar{height:56px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;position:relative;overflow:hidden}
+  .sbar .fill{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(180deg,var(--amber),#b45309)}
+  .sbar .lbl{position:absolute;top:2px;left:0;right:0;text-align:center;font-size:9px;color:var(--muted)}
+  .pill{display:inline-block;font-size:11px;border:1px solid var(--line);border-radius:999px;padding:2px 10px;margin:2px}
+  .pill.on{background:rgba(34,211,238,.15);color:var(--cyan);border-color:var(--cyan)}
+  .win-banner{background:linear-gradient(90deg,#052e22,#06281f);border:1px solid var(--green);
+    color:var(--green);border-radius:8px;padding:8px 12px;font-size:13px;margin-top:8px;display:none}
+  .foot{color:var(--muted);font-size:11px;padding:8px 16px 18px}
+  .kbd{font-family:monospace;background:#0d1a2e;border:1px solid var(--line);border-radius:4px;padding:0 6px}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🤖 RoboGuru <span class="tag">Simulator</span> — 2D রোবোট সিমুলেটর</h1>
+  <span class="badge">differential drive · sensors · PID · code sandbox</span>
+  <div class="controls">
+    <select id="levelSel" title="লেভেল"></select>
+    <select id="modeSel" title="কন্ট্রোলার">
+      <option value="pid">PID লাইন ফলোয়ার (built-in)</option>
+      <option value="code">কাস্টম কোড</option>
+      <option value="manual">ম্যানুয়াল (arrow keys)</option>
+    </select>
+    <button class="primary" id="runBtn">⏸ থামাও</button>
+    <button id="stepBtn">⏭ ধাপ (0.5s)</button>
+    <button class="warn" id="resetBtn">↺ রিসেট</button>
+    <label class="slider">গতি <input type="range" id="speedMul" min="1" max="4" step="1" value="1"><span id="speedMulV">1×</span></label>
+    <label class="slider"><input type="checkbox" id="noiseChk" checked> sensor noise</label>
+    <label class="slider"><input type="checkbox" id="raysChk" checked> rays</label>
+    <label class="slider"><input type="checkbox" id="trailChk" checked> trail</label>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: world + graph -->
+  <section>
+    <div class="card">
+      <h2><span>🌍 ওয়ার্ল্ড ভিউ</span><span id="worldName" style="color:var(--cyan)"></span></h2>
+      <div class="body">
+        <canvas id="simCanvas" width="960" height="600"></canvas>
+        <div class="win-banner" id="winBanner"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>📈 লাইভ গ্রাফ (last 10s) — error, P, I, D</h2>
+      <div class="body"><canvas id="graphCanvas" width="960" height="240"></canvas></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <h2>📡 লাইন সেন্সর অ্যারে (IR reflectance)</h2>
+      <div class="body"><div class="sensors" id="sensorBars"></div>
+        <div style="margin-top:8px">
+          <span class="pill on" id="pillLine">line</span>
+          <span class="pill" id="pillCollision">collision</span>
+          <span class="pill" id="pillWin">win</span>
+          <span class="pill" id="pillMode">mode</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RIGHT: telemetry, pid, code -->
+  <aside>
+    <div class="card">
+      <h2>📊 টেলিমেট্রি</h2>
+      <div class="body">
+        <div class="kv" id="telemetry"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>🎛️ PID টিউনিং <span style="color:var(--muted);font-weight:400">(Kp · Ki · Kd live)</span></h2>
+      <div class="body">
+        <div class="slider-row"><span class="nm">Kp (prop.)</span><input type="range" id="kp" min="0" max="8" step="0.05" value="2.2"><span class="val" id="kpV">2.20</span></div>
+        <div class="slider-row"><span class="nm">Ki (integral)</span><input type="range" id="ki" min="0" max="2" step="0.01" value="0.00"><span class="val" id="kiV">0.00</span></div>
+        <div class="slider-row"><span class="nm">Kd (deriv.)</span><input type="range" id="kd" min="0" max="6" step="0.05" value="1.10"><span class="val" id="kdV">1.10</span></div>
+        <div class="slider-row"><span class="nm">base speed</span><input type="range" id="baseSpd" min="40" max="255" step="5" value="130"><span class="val" id="baseSpdV">130</span></div>
+        <div class="row" style="margin-top:6px">
+          <button id="pidAuto">✨ অটো-টিউন (Ziegler–Nichols আনুমানিক)</button>
+          <button id="pidReset">↺ I-term রিসেট</button>
+        </div>
+        <div style="margin-top:8px;color:var(--muted);font-size:11.5px">
+          রুল: <b>error &gt; 0</b> মানে লাইন রোবোটের <b>ডানে</b> → বাঁ হুইল দ্রুত করে ডানে ঘোরাও।
+          সিম ও রিয়েল রোবোট — দুটোতেই একই সমীকরণ।
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>💻 কোড প্লেগ্রাউন্ড <span style="color:var(--muted);font-weight:400">(JS robot API)</span></h2>
+      <div class="body">
+        <div class="row" style="margin-bottom:8px">
+          <select id="exampleSel">
+            <option value="pid">উদাহরণ: PID লাইন ফলোয়ার</option>
+            <option value="bang">উদাহরণ: ব্যাঙ-ব্যাং (সবচেয়ে সহজ)</option>
+            <option value="avoid">উদাহরণ: অবস্টাকল অভয়ড</option>
+            <option value="wall">উদাহরণ: ডান-হাত ওয়াল ফলোয়ার</option>
+            <option value="maze">উদাহরণ: মেজ সলভার (right-hand rule)</option>
+          </select>
+          <button class="primary" id="codeRunBtn">▶ কোড চালাও</button>
+        </div>
+        <textarea id="codeBox" spellcheck="false"></textarea>
+        <div style="margin-top:8px;color:var(--muted);font-size:11.5px">
+          API: <span class="kbd">robot.motors(l,r)</span> <span class="kbd">robot.forward(s)</span>
+          <span class="kbd">robot.turn(r)</span> <span class="kbd">robot.stop()</span>
+          <span class="kbd">robot.readLine()</span> <span class="kbd">robot.readLineRaw()</span>
+          <span class="kbd">robot.distance()</span> <span class="kbd">robot.distanceLeft()</span>
+          <span class="kbd">robot.distanceRight()</span> <span class="kbd">robot.encoders()</span>
+          <span class="kbd">robot.gyro()</span> <span class="kbd">robot.heading()</span>
+          <span class="kbd">robot.time()</span> <span class="kbd">robot.serial(msg)</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:12px">
+      <h2>📜 লগ / সিরিয়াল</h2>
+      <div class="body"><div class="log" id="logBox"></div></div>
+    </div>
+  </aside>
+</main>
+
+<div class="foot">
+  RoboGuru Sim Engine v1.0 · physics dt = 1/120 s · wheel r = 3.2 cm · base width = 14 cm · motor lag τ = 80 ms ·
+  হার্ডওয়্যার ইমেজ: সিমের হিসাব সরাসরি রিয়েল রোবোটে প্রযোজ্য (একই robot API)।
+</div>
+
+<script>
+'use strict';
+/* ============================================================
+   RoboGuru 2D Simulation Engine
+   Units: centimeters, seconds, radians internally (degrees in UI)
+   Screen render: y-axis flipped (math y-up)
+   ============================================================ */
+
+/* ---------------- utils ---------------- */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const rad = d => d * Math.PI / 180;
+const deg = r => r * 180 / Math.PI;
+const gauss = (s) => { // approx gaussian noise in [-s, s] range scale
+  return ((Math.random() + Math.random() + Math.random()) / 1.5 - 1) * s;
+};
+function ptSegDist(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const l2 = dx * dx + dy * dy;
+  let t = l2 ? ((px - x1) * dx + (py - y1) * dy) / l2 : 0;
+  t = clamp(t, 0, 1);
+  const cx = x1 + t * dx, cy = y1 + t * dy;
+  return Math.hypot(px - cx, py - cy);
+}
+
+/* ---------------- constants ---------------- */
+const DT = 1 / 120;              // physics step
+const WHEEL_R = 3.2;             // cm
+const BASE_W = 14.0;             // cm
+const MAX_WHEEL = 150;           // cm/s
+const MOTOR_TAU = 0.08;          // s
+const ROBOT_R = 9.5;             // collision radius cm
+const PPR = 20;                  // encoder ticks per revolution
+const N_IR = 8;
+const IR_SPACING = 1.25;         // cm between sensors
+const IR_FWD = 5.5;              // sensor array forward offset
+const IR_SIGMA = 1.35;           // gaussian reflectance width cm
+
+/* ---------------- worlds ---------------- */
+function roundedRectPath(x, y, w, h, r, startTopMid) {
+  const pts = [];
+  const arc = (cx, cy, a0, a1) => {
+    const n = 7;
+    for (let i = 0; i <= n; i++) {
+      const a = a0 + (a1 - a0) * i / n;
+      pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
+    }
+  };
+  // perimeter starting at top-middle going clockwise (math y-up: top = y+h side)
+  pts.push([x + w / 2, y + h]);
+  pts.push([x + w - r, y + h]);
+  arc(x + w - r, y + h - r, Math.PI / 2, 0);
+  pts.push([x + w, y + r]);
+  arc(x + w - r, y + r, 0, -Math.PI / 2);
+  pts.push([x + w / 2, y]);
+  pts.push([x + r, y]);
+  arc(x + r, y + r, -Math.PI / 2, -Math.PI);
+  pts.push([x, y + h - r]);
+  arc(x + r, y + h - r, Math.PI, Math.PI / 2);
+  return pts;
+}
+function sinePath() {
+  const pts = [];
+  for (let x = 25; x <= 355; x += 4) pts.push([x, 110 + 48 * Math.sin((x - 25) / 47)]);
+  return pts;
+}
+function mazeWorld() {
+  // 19 x 11 grid, cell = 20cm
+  const map = [
+    "###################",
+    "#S....#...........#",
+    "#####.#.#####.###.#",
+    "#...#.#.....#.#...#",
+    "#.#.#.#####.#.#.#.#",
+    "#.#...#...#...#.#.#",
+    "#.#####.#.#####.#.#",
+    "#.....#.#.....#...#",
+    "#.###.#.#####.###.#",
+    "#...#.........#..G#",
+    "###################"
+  ];
+  const walls = [], rects = [];
+  const cell = 20;
+  let start = { x: 30, y: 30, th: 0 }, goal = { x: 350, y: 30, r: 12 };
+  for (let r = 0; r < map.length; r++) {
+    for (let c = 0; c < map[r].length; c++) {
+      const ch = map[r][c];
+      const x = c * cell + 10, y = (map.length - 1 - r) * cell + 10; // y-up
+      if (ch === '#') rects.push({ x: x - 10, y: y - 10, w: cell, h: cell });
+      else if (ch === 'S') start = { x, y, th: 0 };
+      else if (ch === 'G') goal = { x, y, r: 12 };
+    }
+  }
+  return { walls, rects, circles: [], line: null, start, goal };
+}
+
+function makeWorld(id) {
+  const W = {
+    id, name: '', desc: '', walls: [], rects: [], circles: [],
+    line: null, lineClosed: false, start: { x: 40, y: 40, th: 0 },
+    goal: null, goalMode: 'point', laps: 1
+  };
+  const border = (x, y, w, h) => {
+    W.walls.push({ x1: x, y1: y, x2: x + w, y2: y });
+    W.walls.push({ x1: x + w, y1: y, x2: x + w, y2: y + h });
+    W.walls.push({ x1: x + w, y1: y + h, x2: x, y2: y + h });
+    W.walls.push({ x1: x, y1: y + h, x2: x, y2: y });
+  };
+  switch (id) {
+    case 'hello':
+      W.name = 'L0 · হ্যালো রোবোট';
+      W.desc = 'সোজা লাইন ধরে গোল জোনে পৌঁছাও।';
+      W.line = [[30, 120], [330, 120]];
+      W.start = { x: 30, y: 120, th: 0 };
+      W.goal = { x: 335, y: 120, r: 14 }; W.goalMode = 'point';
+      border(10, 20, 370, 200);
+      break;
+    case 'line_simple':
+      W.name = 'L1 · লাইন ফলোয়ার (অ্যাভাল)';
+      W.desc = '১টি ল্যাপ সম্পূর্ণ করো — সবচেয়ে কম সময়ে।';
+      W.line = roundedRectPath(50, 35, 290, 175, 38); W.lineClosed = true;
+      W.start = { x: 195, y: 210, th: 0 }; W.goalMode = 'lap'; W.laps = 1;
+      border(15, 12, 355, 216);
+      break;
+    case 'line_obstacles':
+      W.name = 'L2 · ধাক্কারহীন লাইন';
+      W.desc = 'গেট ও বাধা এড়িয়ে ১ ল্যাপ — ০ কোলিশন।';
+      W.line = roundedRectPath(50, 35, 290, 175, 38); W.lineClosed = true;
+      W.start = { x: 195, y: 210, th: 0 }; W.goalMode = 'lap'; W.laps = 1;
+      border(15, 12, 355, 216);
+      W.circles.push({ x: 195, y: 122, r: 13 });
+      W.walls.push({ x1: 120, y1: 62, x2: 128, y2: 84 });
+      W.walls.push({ x1: 262, y1: 158, x2: 270, y2: 180 });
+      W.rects.push({ x: 315, y: 100, w: 14, h: 34 });
+      break;
+    case 'line_curvy':
+      W.name = 'L3 · গতি চ্যালেঞ্জ (সাইন ট্র্যাক)';
+      W.desc = 'কার্ভি ট্র্যাক দ্রুত করো — PID মসৃণ থাকতে হবে।';
+      W.line = sinePath();
+      W.start = { x: 25, y: 110, th: 0 };
+      W.goal = { x: 358, y: 110 + 48 * Math.sin((358 - 25) / 47), r: 13 }; W.goalMode = 'point';
+      border(10, 15, 370, 210);
+      break;
+    case 'obstacle_field':
+      W.name = 'L4 · অবস্টাকল কোর্স';
+      W.desc = 'লাইন নেই — আল্ট্রাসনিক দিয়ে গোল জোনে পৌঁছাও।';
+      W.start = { x: 35, y: 35, th: 20 };
+      W.goal = { x: 335, y: 210, r: 16 }; W.goalMode = 'point';
+      border(10, 10, 370, 220);
+      W.rects.push({ x: 90, y: 55, w: 26, h: 60 });
+      W.rects.push({ x: 160, y: 10, w: 22, h: 75 });
+      W.rects.push({ x: 150, y: 130, w: 70, h: 22 });
+      W.rects.push({ x: 250, y: 60, w: 24, h: 80 });
+      W.circles.push({ x: 95, y: 175, r: 17 });
+      W.circles.push({ x: 300, y: 150, r: 15 });
+      W.circles.push({ x: 210, y: 205, r: 13 });
+      break;
+    case 'corridor':
+      W.name = 'L5 · ওয়াল ফলোয়ার (করিডোর)';
+      W.desc = 'জিগজ্যাগ করিডোর পার হয়ে এক্সিটে পৌঁছাও।';
+      W.start = { x: 35, y: 40, th: 0 };
+      W.goal = { x: 350, y: 200, r: 15 }; W.goalMode = 'point';
+      border(10, 10, 370, 220);
+      W.walls.push({ x1: 110, y1: 10, x2: 110, y2: 155 });
+      W.walls.push({ x1: 200, y1: 230, x2: 200, y2: 85 });
+      W.walls.push({ x1: 290, y1: 10, x2: 290, y2: 155 });
+      break;
+    case 'maze':
+      W.name = 'L6 · মেজ সলভার';
+      W.desc = 'ডান-হাত নিয়ম বা প্ল্যানিং — কেন্দ্রে (সবুজ) পৌঁছাও।';
+      Object.assign(W, mazeWorld());
+      W.goalMode = 'point';
+      break;
+    case 'arena':
+      W.name = 'L8 · ফ্ল্যাগ ক্যাপচার';
+      W.desc = 'অ্যারেনায় বাধা এড়িয়ে সবুজ ফ্ল্যাগ জোন দখল করো।';
+      W.start = { x: 40, y: 40, th: 30 };
+      W.goal = { x: 330, y: 200, r: 18 }; W.goalMode = 'point';
+      border(10, 10, 370, 220);
+      W.rects.push({ x: 120, y: 60, w: 20, h: 120 });
+      W.rects.push({ x: 230, y: 30, w: 20, h: 120 });
+      W.circles.push({ x: 185, y: 190, r: 16 });
+      W.circles.push({ x: 300, y: 90, r: 14 });
+      break;
+  }
+  return W;
+}
+
+const LEVELS = ['hello', 'line_simple', 'line_obstacles', 'line_curvy', 'obstacle_field', 'corridor', 'maze', 'arena'];
+
+/* ---------------- robot ---------------- */
+class Robot {
+  constructor(start) {
+    this.reset(start);
+  }
+  reset(start) {
+    this.x = start.x; this.y = start.y; this.th = rad(start.th || 0);
+    this.vl = 0; this.vr = 0; this.cl = 0; this.cr = 0;
+    this.ticksL = 0; this.ticksR = 0;
+    this.gyroBias = gauss(0.4); // deg/s bias
+    this.lastGyro = 0;
+    this.collided = 0; // collision flag for this step
+  }
+  step(dt) {
+    // first-order motor lag toward commanded wheel speeds (cm/s)
+    const k = dt / MOTOR_TAU;
+    this.vl += (this.cl - this.vl) * Math.min(1, k);
+    this.vr += (this.cr - this.vr) * Math.min(1, k);
+    this.vl = clamp(this.vl, -MAX_WHEEL, MAX_WHEEL);
+    this.vr = clamp(this.vr, -MAX_WHEEL, MAX_WHEEL);
+    const v = (this.vr + this.vl) / 2;
+    const w = (this.vr - this.vl) / BASE_W;
+    this.th += w * dt;
+    this.x += v * Math.cos(this.th) * dt;
+    this.y += v * Math.sin(this.th) * dt;
+    // encoders (quadrature ticks)
+    this.ticksL += (this.vl / (2 * Math.PI * WHEEL_R)) * PPR * dt;
+    this.ticksR += (this.vr / (2 * Math.PI * WHEEL_R)) * PPR * dt;
+    // gyro: true angular rate + bias + noise
+    this.lastGyro = deg(w) + this.gyroBias + (S.noise ? gauss(0.6) : 0);
+    return v, w;
+  }
+  setMotors(lCmd, rCmd) {
+    // input in -255..255 duty → cm/s
+    const toCm = (d) => clamp(d, -255, 255) / 255 * MAX_WHEEL;
+    this.cl = toCm(lCmd); this.cr = toCm(rCmd);
+  }
+  pose() { return { x: this.x, y: this.y, theta: ((deg(this.th) % 360) + 360) % 360 }; }
+}
+
+/* ---------------- collision ---------------- */
+function resolveCollisions(robot, world) {
+  let hit = false;
+  const push = (nx, ny, depth) => {
+    robot.x += nx * depth; robot.y += ny * depth;
+    robot.vl *= 0.2; robot.vr *= 0.2;
+    hit = true;
+  };
+  // wall segments
+  for (const s of world.walls) {
+    const d = ptSegDist(robot.x, robot.y, s.x1, s.y1, s.x2, s.y2);
+    if (d < ROBOT_R) {
+      const mx = (s.x1 + s.x2) / 2, my = (s.y1 + s.y2) / 2;
+      let nx = robot.x - mx, ny = robot.y - my;
+      // use closest-point normal
+      const dx = s.x2 - s.x1, dy = s.y2 - s.y1, l2 = dx * dx + dy * dy;
+      let t = l2 ? ((robot.x - s.x1) * dx + (robot.y - s.y1) * dy) / l2 : 0;
+      t = clamp(t, 0, 1);
+      nx = robot.x - (s.x1 + t * dx); ny = robot.y - (s.y1 + t * dy);
+      const nl = Math.hypot(nx, ny) || 1;
+      push(nx / nl, ny / nl, ROBOT_R - d + 0.1);
+    }
+  }
+  // rects
+  for (const r of world.rects) {
+    const cx = clamp(robot.x, r.x, r.x + r.w), cy = clamp(robot.y, r.y, r.y + r.h);
+    const dx = robot.x - cx, dy = robot.y - cy;
+    const d = Math.hypot(dx, dy);
+    if (d < ROBOT_R) {
+      if (d < 1e-6) push(0, 1, ROBOT_R);
+      else push(dx / d, dy / d, ROBOT_R - d + 0.1);
+    }
+  }
+  // circles
+  for (const c of world.circles) {
+    const dx = robot.x - c.x, dy = robot.y - c.y;
+    const d = Math.hypot(dx, dy), min = ROBOT_R + c.r;
+    if (d < min && d > 1e-6) push(dx / d, dy / d, min - d + 0.1);
+  }
+  return hit;
+}
+
+/* ---------------- sensors ---------------- */
+function raycast(x, y, ang, maxDist, world) {
+  const dx = Math.cos(ang), dy = Math.sin(ang);
+  let best = maxDist;
+  const segHit = (x1, y1, x2, y2) => {
+    const ex = x2 - x1, ey = y2 - y1;
+    const den = dx * ey - dy * ex;
+    if (Math.abs(den) < 1e-9) return;
+    const t = ((x1 - x) * ey - (y1 - y) * ex) / den;
+    const u = ((x1 - x) * dy - (y1 - y) * dx) / den;
+    if (t > 0 && t < best && u >= 0 && u <= 1) best = t;
+  };
+  for (const s of world.walls) segHit(s.x1, s.y1, s.x2, s.y2);
+  for (const r of world.rects) {
+    segHit(r.x, r.y, r.x + r.w, r.y);
+    segHit(r.x + r.w, r.y, r.x + r.w, r.y + r.h);
+    segHit(r.x + r.w, r.y + r.h, r.x, r.y + r.h);
+    segHit(r.x, r.y + r.h, r.x, r.y);
+  }
+  for (const c of world.circles) {
+    // ray-circle
+    const fx = x - c.x, fy = y - c.y;
+    const b = 2 * (fx * dx + fy * dy);
+    const cc = fx * fx + fy * fy - c.r * c.r;
+    const disc = b * b - 4 * cc;
+    if (disc > 0) {
+      const t = (-b - Math.sqrt(disc)) / 2;
+      if (t > 0 && t < best) best = t;
+    }
+  }
+  return best;
+}
+
+function distToLine(px, py, pts, closed) {
+  let best = 1e9, bestIdx = 0;
+  const n = pts.length;
+  const segs = closed ? n : n - 1;
+  for (let i = 0; i < segs; i++) {
+    const a = pts[i], b = pts[(i + 1) % n];
+    const d = ptSegDist(px, py, a[0], a[1], b[0], b[1]);
+    if (d < best) { best = d; bestIdx = i; }
+  }
+  return { d: best, idx: bestIdx };
+}
+
+function readLineSensors(robot, world) {
+  const out = { raw: new Array(N_IR).fill(0), error: 0, visible: false, dmin: 999 };
+  if (!world.line) return out;
+  let wsum = 0, esum = 0, maxR = 0;
+  for (let i = 0; i < N_IR; i++) {
+    const lat = (i - (N_IR - 1) / 2) * IR_SPACING;
+    // sensor position: forward IR_FWD, lateral lat (positive = RIGHT of heading)
+    const px = robot.x + Math.cos(robot.th) * IR_FWD + Math.sin(robot.th) * lat;
+    const py = robot.y + Math.sin(robot.th) * IR_FWD - Math.cos(robot.th) * lat;
+    const { d } = distToLine(px, py, world.line, world.lineClosed);
+    out.dmin = Math.min(out.dmin, d);
+    let v = Math.exp(-(d * d) / (2 * IR_SIGMA * IR_SIGMA));
+    if (S.noise) v = clamp(v + gauss(0.02), 0, 1);
+    out.raw[i] = v;
+    if (v > maxR) maxR = v;
+    const latNorm = lat / ((N_IR - 1) / 2 * IR_SPACING); // -1..1
+    esum += v * latNorm; wsum += v;
+  }
+  out.visible = maxR > 0.22;
+  out.error = wsum > 1e-4 ? clamp(esum / wsum, -1.2, 1.2) : 0;
+  return out;
+}
+
+/* ---------------- PID ---------------- */
+class PID {
+  constructor() { this.i = 0; this.prev = 0; this.dFilt = 0; }
+  reset() { this.i = 0; this.prev = 0; this.dFilt = 0; }
+  update(err, dt, kp, ki, kd) {
+    this.i = clamp(this.i + err * dt, -3, 3); // anti-windup
+    const dRaw = (err - this.prev) / Math.max(dt, 1e-4);
+    this.dFilt = this.dFilt * 0.85 + dRaw * 0.15; // derivative low-pass
+    this.prev = err;
+    return { out: kp * err + ki * this.i + kd * this.dFilt, p: kp * err, i: ki * this.i, d: kd * this.dFilt };
+  }
+}
+
+/* ---------------- state ---------------- */
+const S = {
+  world: makeWorld('line_simple'),
+  robot: new Robot({ x: 195, y: 210, th: 0 }),
+  pid: new PID(),
+  running: true,
+  speedMul: 1,
+  noise: true,
+  mode: 'pid',
+  time: 0,
+  collisions: 0,
+  collideCool: 0,
+  lapIdx: 0, lapsDone: 0,
+  errHist: [], errAcc: 0, errN: 0,
+  trail: [],
+  win: false, winTime: 0, score: 0,
+  line: { raw: new Array(N_IR).fill(0), error: 0, visible: false },
+  lastErr: 0,
+  pidParts: { p: 0, i: 0, d: 0 },
+  graph: [], // {e,p,i,d}
+  codeErr: null
+};
+
+/* ---------------- code sandbox ---------------- */
+function makeRobotAPI() {
+  const api = {
+    motors: (l, r) => S.robot.setMotors(l, r),
+    forward: (s) => S.robot.setMotors(s, s),
+    turn: (r) => S.robot.setMotors(r, -r),
+    stop: () => S.robot.setMotors(0, 0),
+    readLine: () => S.line.error,
+    readLineRaw: () => S.line.raw.slice(),
+    lineVisible: () => S.line.visible,
+    distance: () => {
+      const d = raycast(S.robot.x, S.robot.y, S.robot.th, 400, S.world);
+      return S.noise ? clamp(d + gauss(1.0), 2, 400) : d;
+    },
+    distanceLeft: () => {
+      const d = raycast(S.robot.x, S.robot.y, S.robot.th + rad(60), 300, S.world);
+      return S.noise ? clamp(d + gauss(1.0), 2, 300) : d;
+    },
+    distanceRight: () => {
+      const d = raycast(S.robot.x, S.robot.y, S.robot.th - rad(60), 300, S.world);
+      return S.noise ? clamp(d + gauss(1.0), 2, 300) : d;
+    },
+    encoders: () => ({ left: Math.round(S.robot.ticksL), right: Math.round(S.robot.ticksR) }),
+    gyro: () => S.robot.lastGyro,
+    heading: () => S.robot.pose().theta,
+    pose: () => S.robot.pose(),
+    time: () => S.time,
+    serial: (m) => log('[code] ' + m, 'info'),
+    pid: (kp, ki, kd) => {
+      const c = new PID();
+      return { update: (e, dt) => c.update(e, dt || DT, kp, ki, kd).out };
+    },
+    random: (a, b) => a === undefined ? Math.random() : a + Math.random() * ((b === undefined ? 0 : b) - a),
+    map: (v, a, b, c, d) => c + (d - c) * ((v - a) / (b - a || 1)),
+    constrain: (v, a, b) => clamp(v, a, b),
+    abs: Math.abs, min: Math.min, max: Math.max, sin: Math.sin, cos: Math.cos,
+    PI: Math.PI, sqrt: Math.sqrt, hypot: Math.hypot
+  };
+  return api;
+}
+
+const Code = {
+  fns: null, started: false, err: null,
+  load(src) {
+    this.err = null; this.fns = null; this.started = false;
+    try {
+      const factory = new Function('robot',
+        '"use strict";\n' + src +
+        '\n;return {setup: (typeof setup === "function" ? setup : null), loop: (typeof loop === "function" ? loop : null)};');
+      this.fns = factory(makeRobotAPI());
+      if (!this.fns.loop) this.err = 'loop() ফাংশনটি নেই — function loop(dt){...} লিখো।';
+    } catch (e) { this.err = 'Syntax: ' + e.message; }
+    return !this.err;
+  },
+  tick(dt) {
+    if (this.err || !this.fns) return;
+    try {
+      if (!this.started) { this.started = true; if (this.fns.setup) this.fns.setup(); }
+      if (this.fns.loop) this.fns.loop(dt);
+    } catch (e) {
+      this.err = 'Runtime: ' + e.message;
+      log('❌ ' + this.err, 'err');
+      S.robot.setMotors(0, 0);
+    }
+  }
+};
+
+const EXAMPLES = {
+  pid: `// PID লাইন ফলোয়ার — সবচেয়ে জনপ্রিয় রোবোট অ্যালগরিদম
+// error > 0 → লাইন ডানে → ডানে ঘোরাতে হবে (বাঁ হুইল দ্রুত)
+const pid = robot.pid(2.4, 0.02, 1.2);
+
+function loop(dt) {
+  if (!robot.lineVisible()) {
+    robot.motors(60, -60);   // লাইন হারালে ঘুরে খোঁজো
+    return;
+  }
+  const err = robot.readLine();   // -1 .. +1
+  const out = pid.update(err, dt) * 100;
+  const base = 140;
+  robot.motors(base + out, base - out);
+}`,
+  bang: `// ব্যাঙ-ব্যাং কন্ট্রোলার — সবচেয়ে সহজ কিন্তু কাঁপে
+// ধারণা: লাইন ডানে থাকলে ডানে ঘোরা, নাহলে বাঁয়ে ঘোরা।
+
+function loop(dt) {
+  const err = robot.readLine();
+  if (err > 0.15)      robot.motors(160, 40);   // ডানে ঘোরা
+  else if (err < -0.15) robot.motors(40, 160);  // বাঁয়ে ঘোরা
+  else                 robot.motors(120, 120);  // সোজা
+}`,
+  avoid: `// অবস্টাকল অভয়ড — সামনে বাধা থাকলে এড়িয়ে যাও
+function loop(dt) {
+  const d = robot.distance();       // সামনের দূরত্ব (cm)
+  const dl = robot.distanceLeft();
+  const dr = robot.distanceRight();
+
+  if (d < 25) {
+    // পেছনে গিয়ে কম দূরত্বের দিকে ঘোরা
+    robot.motors(-120, -120);
+    if (robot.time() % 2 < 1) robot.motors(-140, 140);
+    else robot.motors(140, -140);
+    robot.serial('obstacle at ' + d.toFixed(1) + ' cm');
+    return;
+  }
+  // পাশে কাছে বাধা থাকলে সামান্য দূরে সরে চলা
+  const bias = (dl < 30 ? 40 : 0) - (dr < 30 ? 40 : 0);
+  robot.motors(150 + bias, 150 - bias);
+}`,
+  wall: `// ডান-হাত ওয়াল ফলোয়ার — করিডোর/মেজের ক্লাসিক কৌশল
+// নিয়ম: ডান দেয়াল থাকলে তা ধরে চলো, না থাকলে ডানে ঘুরে খোঁজো।
+let state = 'follow';
+
+function loop(dt) {
+  const fr = robot.distance();
+  const dr = robot.distanceRight();
+
+  if (fr < 22) {                 // সামনে দেয়াল → বাঁয়ে ঘোরা
+    robot.motors(-100, 100);
+    state = 'turn_left';
+  } else if (dr > 45) {          // ডানে দেয়াল নেই → ডানে ঢুকে পড়ো
+    robot.motors(140, 60);
+    state = 'turn_right';
+  } else {
+    // দেয়াল থেকে দূরত্ব ঠিক রাখো (টার্গেট 18 cm)
+    const err = (dr - 18) / 30;
+    robot.motors(150 - err * 120, 150 + err * 120);
+    state = 'follow';
+  }
+}`,
+  maze: `// মেজ সলভার — right-hand rule (শুধু দেয়াল ধরে হাঁটলেই সমাধান হয়)
+function loop(dt) {
+  const fr = robot.distance();
+  const dr = robot.distanceRight();
+
+  if (fr < 20) {
+    robot.motors(-90, 90);       // সামনে বন্ধ → বাঁয়ে ঘোরা
+  } else if (dr > 40) {
+    robot.motors(120, 40);       // ডানে খালি → ডানে ঢোকো
+  } else {
+    const err = (dr - 15) / 25;
+    robot.motors(130 - err * 110, 130 + err * 110);
+  }
+}`
+};
+
+/* ---------------- logging ---------------- */
+const logBox = document.getElementById('logBox');
+function log(msg, cls) {
+  const div = document.createElement('div');
+  if (cls) div.className = cls;
+  div.textContent = msg;
+  logBox.appendChild(div);
+  while (logBox.children.length > 80) logBox.removeChild(logBox.firstChild);
+  logBox.scrollTop = logBox.scrollHeight;
+}
+
+/* ---------------- render ---------------- */
+const simCanvas = document.getElementById('simCanvas');
+const ctx = simCanvas.getContext('2d');
+const graphCanvas = document.getElementById('graphCanvas');
+const gctx = graphCanvas.getContext('2d');
+
+function worldBounds(w) {
+  let x1 = 0, y1 = 0, x2 = 390, y2 = 240;
+  return { x1, y1, x2, y2 };
+}
+
+function draw() {
+  const cw = simCanvas.width, ch = simCanvas.height;
+  const W = S.world;
+  const b = worldBounds(W);
+  const scale = Math.min(cw / (b.x2 - b.x1), ch / (b.y2 - b.y1)) * 0.96;
+  const offX = (cw - (b.x2 - b.x1) * scale) / 2;
+  const offY = (ch - (b.y2 - b.y1) * scale) / 2;
+
+  ctx.fillStyle = '#0a1322';
+  ctx.fillRect(0, 0, cw, ch);
+
+  ctx.save();
+  ctx.translate(offX, offY + (b.y2 - b.y1) * scale);
+  ctx.scale(scale, -scale); // math y-up
+
+  // grid
+  ctx.strokeStyle = 'rgba(60,90,130,0.25)';
+  ctx.lineWidth = 0.5;
+  for (let x = 0; x <= 390; x += 20) {
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 240); ctx.stroke();
+  }
+  for (let y = 0; y <= 240; y += 20) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(390, y); ctx.stroke();
+  }
+
+  // line track
+  if (W.line) {
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 3.2;
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.beginPath();
+    W.line.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    if (W.lineClosed) ctx.closePath();
+    ctx.stroke();
+  }
+
+  // walls
+  ctx.strokeStyle = '#22d3ee';
+  ctx.lineWidth = 2.4;
+  for (const s of W.walls) {
+    ctx.beginPath(); ctx.moveTo(s.x1, s.y1); ctx.lineTo(s.x2, s.y2); ctx.stroke();
+  }
+
+  // rects
+  for (const r of W.rects) {
+    ctx.fillStyle = 'rgba(249,115,22,0.28)';
+    ctx.strokeStyle = '#f97316';
+    ctx.lineWidth = 1.6;
+    ctx.fillRect(r.x, r.y, r.w, r.h);
+    ctx.strokeRect(r.x, r.y, r.w, r.h);
+  }
+  // circles
+  for (const c of W.circles) {
+    ctx.fillStyle = 'rgba(248,113,113,0.25)';
+    ctx.strokeStyle = '#f87171';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  }
+
+  // goal
+  if (W.goal) {
+    const g = W.goal;
+    ctx.fillStyle = 'rgba(52,211,153,0.18)';
+    ctx.strokeStyle = '#34d399';
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.arc(g.x, g.y, g.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    // flag
+    ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.lineTo(g.x, g.y + g.r + 8); ctx.stroke();
+    ctx.fillStyle = '#34d399';
+    ctx.beginPath();
+    ctx.moveTo(g.x, g.y + g.r + 8);
+    ctx.lineTo(g.x + 9, g.y + g.r + 5);
+    ctx.lineTo(g.x, g.y + g.r + 2);
+    ctx.closePath(); ctx.fill();
+  }
+
+  // trail
+  if (document.getElementById('trailChk').checked && S.trail.length > 1) {
+    ctx.strokeStyle = 'rgba(34,211,238,0.35)';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    S.trail.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]));
+    ctx.stroke();
+  }
+
+  // robot
+  const R = S.robot;
+  ctx.save();
+  ctx.translate(R.x, R.y);
+  ctx.rotate(R.th);
+  // chassis
+  ctx.fillStyle = '#1e293b';
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.lineWidth = 1.2;
+  roundRect(ctx, -10, -8, 20, 16, 3); ctx.fill(); ctx.stroke();
+  // wheels
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(-6, -11.2, 12, 3.2);
+  ctx.fillRect(-6, 8, 12, 3.2);
+  // sensors
+  for (let i = 0; i < N_IR; i++) {
+    const lat = (i - (N_IR - 1) / 2) * IR_SPACING;
+    const v = S.line.raw[i] || 0;
+    ctx.fillStyle = v > 0.4 ? '#f59e0b' : '#334155';
+    ctx.beginPath(); ctx.arc(IR_FWD, lat, 1.15, 0, Math.PI * 2); ctx.fill();
+  }
+  // heading arrow
+  ctx.strokeStyle = '#22d3ee';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(2, 0); ctx.lineTo(15, 0); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(15, 0); ctx.lineTo(11, 2.2); ctx.lineTo(11, -2.2); ctx.closePath();
+  ctx.fillStyle = '#22d3ee'; ctx.fill();
+  ctx.restore();
+
+  // rays
+  if (document.getElementById('raysChk').checked) {
+    const rays = [
+      [R.th, '#22d3ee'], [R.th + rad(60), '#a78bfa'], [R.th - rad(60), '#a78bfa']
+    ];
+    for (const [ang, color] of rays) {
+      const d = raycast(R.x, R.y, ang, 300, W);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 0.8;
+      ctx.setLineDash([3, 3]);
+      ctx.beginPath();
+      ctx.moveTo(R.x, R.y);
+      ctx.lineTo(R.x + Math.cos(ang) * d, R.y + Math.sin(ang) * d);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  ctx.restore();
+
+  // overlay (screen space)
+  ctx.fillStyle = 'rgba(230,237,247,0.9)';
+  ctx.font = 'bold 15px sans-serif';
+  const R2 = S.robot.pose();
+  ctx.fillText(`t = ${S.time.toFixed(1)} s`, 16, 26);
+  ctx.fillText(`pose = (${R2.x.toFixed(0)}, ${R2.y.toFixed(0)}) cm, θ = ${R2.theta.toFixed(0)}°`, 16, 48);
+  ctx.fillText(`lap = ${S.lapsDone} · collisions = ${S.collisions} · |err| avg = ${(S.errN ? S.errAcc / S.errN : 0).toFixed(3)}`, 16, 70);
+  if (S.mode === 'manual') {
+    ctx.fillStyle = '#f59e0b';
+    ctx.fillText('ম্যানুয়াল মোড: ↑ ↓ ← → কী চাপো', 16, 92);
+  }
+}
+
+function roundRect(c, x, y, w, h, r) {
+  c.beginPath();
+  c.moveTo(x + r, y);
+  c.arcTo(x + w, y, x + w, y + h, r);
+  c.arcTo(x + w, y + h, x, y + h, r);
+  c.arcTo(x, y + h, x, y, r);
+  c.arcTo(x, y, x + w, y, r);
+  c.closePath();
+}
+
+function drawGraph() {
+  const cw = graphCanvas.width, ch = graphCanvas.height;
+  gctx.fillStyle = '#081020';
+  gctx.fillRect(0, 0, cw, ch);
+  gctx.strokeStyle = 'rgba(80,110,150,0.35)';
+  gctx.lineWidth = 1;
+  gctx.beginPath(); gctx.moveTo(0, ch / 2); gctx.lineTo(cw, ch / 2); gctx.stroke();
+
+  const n = S.graph.length;
+  if (n < 2) return;
+  const N = 600;
+  const drawSeries = (key, color, scaleV) => {
+    gctx.strokeStyle = color;
+    gctx.lineWidth = 1.6;
+    gctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const g = S.graph[i];
+      const x = i / (N - 1) * cw;
+      const y = ch / 2 - clamp(g[key] * scaleV, -1, 1) * (ch / 2 - 10);
+      i ? gctx.lineTo(x, y) : gctx.moveTo(x, y);
+    }
+    gctx.stroke();
+  };
+  drawSeries('e', '#f59e0b', ch / 2 - 10);
+  drawSeries('p', '#22d3ee', 60);
+  drawSeries('i', '#a78bfa', 60);
+  drawSeries('d', '#34d399', 20);
+
+  gctx.font = '11px monospace';
+  gctx.fillStyle = '#f59e0b'; gctx.fillText('error (−1..1)', 10, 16);
+  gctx.fillStyle = '#22d3ee'; gctx.fillText('P', 130, 16);
+  gctx.fillStyle = '#a78bfa'; gctx.fillText('I', 160, 16);
+  gctx.fillStyle = '#34d399'; gctx.fillText('D', 190, 16);
+}
+
+/* ---------------- telemetry & UI ---------------- */
+function renderTelemetry() {
+  const R = S.robot.pose();
+  const e = S.robot.encoders();
+  const cells = [
+    ['x (cm)', R.x.toFixed(1)], ['y (cm)', R.y.toFixed(1)], ['θ (deg)', R.theta.toFixed(1)], ['time (s)', S.time.toFixed(1)],
+    ['v (cm/s)', ((S.robot.vl + S.robot.vr) / 2).toFixed(1)], ['ω (deg/s)', S.robot.lastGyro.toFixed(1)],
+    ['enc L', e.left], ['enc R', e.right],
+    ['line err', S.line.error.toFixed(3)], ['line vis', S.line.visible ? '✓' : '✗'],
+    ['dist F (cm)', lastDist.f.toFixed(0)], ['collisions', S.collisions],
+    ['laps', S.lapsDone], ['|err| avg', (S.errN ? S.errAcc / S.errN : 0).toFixed(3)]
+  ];
+  const box = document.getElementById('telemetry');
+  box.innerHTML = cells.map(([t, v]) =>
+    `<div class="cell"><div class="t">${t}</div><div class="v">${v}</div></div>`).join('');
+}
+
+function renderSensorBars() {
+  const box = document.getElementById('sensorBars');
+  if (box.children.length !== N_IR) {
+    box.innerHTML = '';
+    for (let i = 0; i < N_IR; i++) {
+      const d = document.createElement('div');
+      d.className = 'sbar';
+      d.innerHTML = `<div class="fill"></div><div class="lbl">${i}</div>`;
+      box.appendChild(d);
+    }
+  }
+  for (let i = 0; i < N_IR; i++) {
+    const v = S.line.raw[i] || 0;
+    box.children[i].querySelector('.fill').style.height = (v * 100).toFixed(0) + '%';
+  }
+  document.getElementById('pillLine').classList.toggle('on', S.line.visible);
+  document.getElementById('pillCollision').classList.toggle('on', S.collideCool > 0);
+  document.getElementById('pillWin').classList.toggle('on', S.win);
+  document.getElementById('pillMode').textContent = 'mode: ' + S.mode;
+  document.getElementById('pillMode').classList.add('on');
+}
+
+const lastDist = { f: 400, l: 400, r: 400 };
+
+/* ---------------- game logic ---------------- */
+function resetSim(keepCode = true) {
+  S.robot.reset(S.world.start);
+  S.pid.reset();
+  S.time = 0; S.collisions = 0; S.collideCool = 0;
+  S.lapIdx = 0; S.lapsDone = 0;
+  S.errHist = []; S.errAcc = 0; S.errN = 0;
+  S.trail = []; S.win = false; S.graph = [];
+  S.line = { raw: new Array(N_IR).fill(0), error: 0, visible: false };
+  document.getElementById('winBanner').style.display = 'none';
+  if (!keepCode) Code.fns = null;
+  log('↺ সিমুলেশন রিসেট — ' + S.world.name, 'info');
+}
+
+function checkWin() {
+  const W = S.world;
+  if (S.win) return;
+  if (W.goalMode === 'lap') {
+    if (S.lapsDone >= (W.laps || 1)) doWin();
+    return;
+  }
+  if (W.goal) {
+    const d = Math.hypot(S.robot.x - W.goal.x, S.robot.y - W.goal.y);
+    if (d < W.goal.r + 6) doWin();
+  }
+}
+
+function doWin() {
+  S.win = true;
+  const meanErr = S.errN ? S.errAcc / S.errN : 0;
+  const score = Math.max(0, Math.round(1000 - 8 * S.time - 15 * S.collisions - 3 * meanErr * 100));
+  S.score = score;
+  const banner = document.getElementById('winBanner');
+  banner.style.display = 'block';
+  banner.innerHTML = `🏆 <b>লেভেল সম্পন্ন!</b> সময়: ${S.time.toFixed(1)}s · কোলিশন: ${S.collisions} · ` +
+    `গড় |error|: ${meanErr.toFixed(3)} · <b>স্কোর: ${score}</b>`;
+  log(`🏆 WIN! score=${score} time=${S.time.toFixed(1)}s collisions=${S.collisions}`, 'ok');
+}
+
+function updateLapProgress() {
+  const W = S.world;
+  if (!W.line || !W.lineClosed) return;
+  const { idx } = distToLine(S.robot.x, S.robot.y, W.line, true);
+  const n = W.line.length;
+  if (S.time > 3 && S.lapIdx > n * 0.75 && idx < n * 0.25) {
+    S.lapsDone++;
+    log(`🏁 ল্যাপ ${S.lapsDone} সম্পূর্ণ @ ${S.time.toFixed(1)}s`, 'ok');
+  }
+  S.lapIdx = idx;
+}
+
+/* ---------------- control ---------------- */
+function builtinPID(dt) {
+  const err = S.line.error;
+  const r = S.pid.update(err, DT, +document.getElementById('kp').value,
+    +document.getElementById('ki').value, +document.getElementById('kd').value);
+  S.pidParts = { p: r.p, i: r.i, d: r.d };
+  const base = +document.getElementById('baseSpd').value;
+  if (!S.line.visible) {
+    // লাইন হারালে সার্চ স্পিন
+    S.robot.setMotors(70, -70);
+    return;
+  }
+  const out = r.out * 110;
+  S.robot.setMotors(base + out, base - out);
+}
+
+const keys = {};
+window.addEventListener('keydown', e => { keys[e.key] = true; });
+window.addEventListener('keyup', e => { keys[e.key] = false; });
+
+function manualControl() {
+  const s = 200;
+  let l = 0, r = 0;
+  if (keys['ArrowUp']) { l = s; r = s; }
+  if (keys['ArrowDown']) { l = -s; r = -s; }
+  if (keys['ArrowLeft']) { l = -s * 0.8; r = s * 0.8; }
+  if (keys['ArrowRight']) { l = s * 0.8; r = -s * 0.8; }
+  S.robot.setMotors(l, r);
+}
+
+/* ---------------- physics step ---------------- */
+function simStep(dt) {
+  // control
+  if (S.mode === 'pid') builtinPID(dt);
+  else if (S.mode === 'manual') manualControl();
+  else if (S.mode === 'code') Code.tick(dt);
+
+  S.robot.step(dt);
+
+  // collisions
+  if (S.collideCool > 0) S.collideCool -= dt;
+  const hit = resolveCollisions(S.robot, S.world);
+  if (hit && S.collideCool <= 0) {
+    S.collisions++;
+    S.collideCool = 0.6;
+    log('💥 কোলিশন!', 'err');
+  }
+
+  // sensors
+  S.line = readLineSensors(S.robot, S.world);
+  lastDist.f = clamp(raycast(S.robot.x, S.robot.y, S.robot.th, 400, S.world) + (S.noise ? gauss(1) : 0), 2, 400);
+  lastDist.l = raycast(S.robot.x, S.robot.y, S.robot.th + rad(60), 300, S.world);
+  lastDist.r = raycast(S.robot.x, S.robot.y, S.robot.th - rad(60), 300, S.world);
+
+  S.time += dt;
+  S.lastErr = S.line.error;
+  S.errAcc += Math.abs(S.line.error); S.errN++;
+
+  // graph sample (throttle to ~60Hz)
+  if (S.graph.length === 0 || S.time - S.graph[S.graph.length - 1].t > 0.016) {
+    S.graph.push({ t: S.time, e: S.line.error, p: S.pidParts.p, i: S.pidParts.i, d: S.pidParts.d });
+    if (S.graph.length > 600) S.graph.shift();
+  }
+
+  // trail
+  if (!S.trail.length || Math.hypot(S.robot.x - S.trail[S.trail.length - 1][0], S.robot.y - S.trail[S.trail.length - 1][1]) > 1.5) {
+    S.trail.push([S.robot.x, S.robot.y]);
+    if (S.trail.length > 900) S.trail.shift();
+  }
+
+  updateLapProgress();
+  checkWin();
+}
+
+/* ---------------- main loop ---------------- */
+let lastTs = 0, acc = 0;
+function frame(ts) {
+  const delta = Math.min(0.05, (ts - lastTs) / 1000 || DT);
+  lastTs = ts;
+  if (S.running) {
+    acc += delta * S.speedMul;
+    let steps = 0;
+    while (acc >= DT && steps < 24) { simStep(DT); acc -= DT; steps++; }
+    if (acc > DT * 24) acc = 0;
+  }
+  draw();
+  drawGraph();
+  renderTelemetry();
+  renderSensorBars();
+  requestAnimationFrame(frame);
+}
+
+/* ---------------- UI wiring ---------------- */
+function loadLevel(id) {
+  S.world = makeWorld(id);
+  document.getElementById('worldName').textContent = S.world.name;
+  resetSim();
+  log('🌍 লেভেল: ' + S.world.name + ' — ' + S.world.desc, 'info');
+}
+
+const levelSel = document.getElementById('levelSel');
+LEVELS.forEach(id => {
+  const w = makeWorld(id);
+  const o = document.createElement('option');
+  o.value = id; o.textContent = w.name;
+  levelSel.appendChild(o);
+});
+levelSel.value = 'line_simple';
+levelSel.addEventListener('change', () => loadLevel(levelSel.value));
+
+document.getElementById('modeSel').addEventListener('change', (e) => {
+  S.mode = e.target.value;
+  if (S.mode === 'code') {
+    const ok = Code.load(document.getElementById('codeBox').value);
+    if (!ok) log('❌ কোড এরর: ' + Code.err, 'err');
+    else log('▶ কাস্টম কোড লোড হয়েছে', 'ok');
+  }
+  log('কন্ট্রোলার মোড: ' + S.mode, 'info');
+});
+
+document.getElementById('runBtn').addEventListener('click', () => {
+  S.running = !S.running;
+  document.getElementById('runBtn').textContent = S.running ? '⏸ থামাও' : '▶ চালাও';
+});
+
+document.getElementById('stepBtn').addEventListener('click', () => {
+  for (let i = 0; i < 60; i++) simStep(DT); // 0.5 s
+  log('⏭ 0.5s ধাপ', 'info');
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => resetSim());
+
+document.getElementById('speedMul').addEventListener('input', (e) => {
+  S.speedMul = +e.target.value;
+  document.getElementById('speedMulV').textContent = S.speedMul + '×';
+});
+
+document.getElementById('noiseChk').addEventListener('change', (e) => {
+  S.noise = e.target.checked;
+  log('sensor noise: ' + (S.noise ? 'ON' : 'OFF'), 'info');
+});
+
+['kp', 'ki', 'kd', 'baseSpd'].forEach(id => {
+  const el = document.getElementById(id);
+  el.addEventListener('input', () => {
+    document.getElementById(id + 'V').textContent = (+el.value).toFixed(id === 'baseSpd' ? 0 : 2);
+    if (id !== 'baseSpd') S.pid.reset();
+  });
+});
+
+document.getElementById('pidReset').addEventListener('click', () => {
+  S.pid.reset();
+  log('PID ইন্টিগ্রাল ও ডেরিভেটিভ রিসেট', 'info');
+});
+
+document.getElementById('pidAuto').addEventListener('click', () => {
+  // Ziegler–Nichols আনুমানিক: সিমের গতিবিদ্যা থেকে প্রি-ক্যালকুলেটেড সুপারিশ
+  document.getElementById('kp').value = 2.6;
+  document.getElementById('ki').value = 0.03;
+  document.getElementById('kd').value = 1.4;
+  ['kp', 'ki', 'kd'].forEach(id => {
+    const el = document.getElementById(id);
+    document.getElementById(id + 'V').textContent = (+el.value).toFixed(2);
+  });
+  S.pid.reset();
+  log('✨ অটো-টিউন: Kp=2.60 Ki=0.03 Kd=1.40 (Z-N আনুমানিক)', 'ok');
+});
+
+document.getElementById('codeRunBtn').addEventListener('click', () => {
+  const src = document.getElementById('codeBox').value;
+  const ok = Code.load(src);
+  if (ok) {
+    document.getElementById('modeSel').value = 'code';
+    S.mode = 'code';
+    resetSim();
+    log('▶ কোড চালু — গুড লাক!', 'ok');
+  } else {
+    log('❌ ' + Code.err, 'err');
+  }
+});
+
+document.getElementById('exampleSel').addEventListener('change', (e) => {
+  document.getElementById('codeBox').value = EXAMPLES[e.target.value];
+});
+
+/* init */
+document.getElementById('codeBox').value = EXAMPLES.pid;
+loadLevel('line_simple');
+log('🤖 RoboGuru Sim প্রস্তুত। লেভেল বেছে নাও, PID টিউন করো বা নিজের কোড লেখো!', 'ok');
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

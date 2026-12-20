@@ -1,0 +1,121 @@
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <div class="brand-mark">R</div>
+      <div>
+        <div class="brand-name">RoboGuru <span>ল্যাব</span></div>
+        <div class="brand-sub">রক্সি · রোবোট আর্ম সিমুলেটর</div>
+      </div>
+    </a>
+    <nav class="topnav">
+      <a href="constructa.html">কনস্ট্রাক্টা</a>
+      <a href="blocks-sim.html">ব্লক-সিম</a>
+      <a href="rocksi.html" class="on">রক্সি</a>
+    </nav>
+    <div class="top-actions">
+      <button class="btn btn-ghost btn-sm" id="btnNew">নতুন</button>
+      <button class="btn btn-ghost btn-sm" id="btnSave">সেভ</button>
+      <button class="btn btn-ghost btn-sm" id="btnLoad">লোড</button>
+      <button class="btn btn-primary btn-sm" id="btnHelp">টিউটোরিয়াল</button>
+    </div>
+  </header>
+  <div class="main">
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0">
+      <div style="flex:1;position:relative;min-height:0">
+        <canvas id="armCanvas" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none"></canvas>
+        <div class="vp-tools">
+          <button class="tool on" id="toolDrag" title="গ্রিপার টেনে নিয়ন্ত্রণ">✥</button>
+          <button class="tool" id="toolFrame" title="ফ্রেম (F)">⛶</button>
+        </div>
+        <div class="vp-badge">
+          <div class="seg" id="segSpeed">
+            <button data-sp="0.5">ধীর</button>
+            <button class="on" data-sp="1">স্বাভাবিক</button>
+            <button data-sp="2">দ্রুত</button>
+          </div>
+        </div>
+        <div class="vp-hint" id="vpHint">
+          গ্রিপারে ধরে টেনে নাড়ান · জয়েন্ট স্লাইডার = ডান প্যানেল · <span class="kbd">Space</span> = চালাও
+        </div>
+      </div>
+      <div class="runbar">
+        <button class="btn btn-primary" id="btnRun">▶ প্রোগ্রাম চালাও</button>
+        <button class="btn btn-danger" id="btnStop">■ থামাও</button>
+        <button class="btn btn-soft" id="btnCapture">📸 পোজ ক্যাপচার</button>
+        <div class="run-status"><div class="dot" id="runDot"></div><span id="runStatus">প্রস্তুত</span></div>
+      </div>
+    </div>
+    <aside class="panel panel-right" style="width:344px">
+      <div class="panel-head">
+        <div class="tabs" id="rightTabs">
+          <button class="on" data-tab="joints">জয়েন্ট</button>
+          <button data-tab="prog">প্রোগ্রাম</button>
+          <button data-tab="ex">উদাহরণ</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <!-- joints -->
+        <div id="tabJoints">
+          <div id="jointList"></div>
+          <div class="hr"></div>
+          <div class="section-label">টুল পজিশন · TCP</div>
+          <div class="pose-grid">
+            <div class="pose-cell"><div class="v" id="tcpX">0</div><div class="l">X</div></div>
+            <div class="pose-cell"><div class="v" id="tcpY">0</div><div class="l">Y</div></div>
+            <div class="pose-cell"><div class="v" id="tcpZ">0</div><div class="l">Z</div></div>
+          </div>
+          <div class="hr"></div>
+          <div class="section-label">সেভ করা পোজ</div>
+          <div id="poseLib" style="display:flex;flex-wrap:wrap;gap:6px"></div>
+          <div class="hr"></div>
+          <div class="section-label">দৃশ্যের অবজেক্ট</div>
+          <div class="pose-grid">
+            <div class="pose-cell"><div class="v" id="cubesHeld">0</div><div class="l">ধরা</div></div>
+            <div class="pose-cell"><div class="v" id="cubesPlaced">0</div><div class="l">জোনে</div></div>
+            <div class="pose-cell"><div class="v" id="gripState">খোলা</div><div class="l">গ্রিপার</div></div>
+          </div>
+        </div>
+        <!-- program -->
+        <div id="tabProg" style="display:none">
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+            <button class="btn btn-soft btn-sm" data-add="moveJ">+ MoveJ</button>
+            <button class="btn btn-soft btn-sm" data-add="grip">+ গ্রিপার</button>
+            <button class="btn btn-soft btn-sm" data-add="wait">+ অপেক্ষা</button>
+            <button class="btn btn-soft btn-sm" data-add="repeat">+ লুপ</button>
+            <button class="btn btn-soft btn-sm" data-add="comment">+ মন্তব্য</button>
+          </div>
+          <div id="progList" style="display:flex;flex-direction:column;gap:7px"></div>
+          <div class="empty" id="progEmpty"><div class="big">🦾</div>ব্লক যোগ করুন — প্রতিটি MoveJ-তে বর্তমান পোজ বসবে</div>
+        </div>
+        <!-- examples -->
+        <div id="tabEx" style="display:none">
+          <div class="mission" data-ex="pick"><h4>পিক অ্যান্ড প্লেস</h4><p>ঘন ধরে সবুজ জোনে রাখা।</p></div>
+          <div class="mission" data-ex="stack"><h4>স্ট্যাক</h4><p>দুটি ঘন একের উপর এক সাজানো।</p></div>
+          <div class="mission" data-ex="wave"><h4>হাত নাড়ানো</h4><p>মোচড়ানো ইশারা — MoveJ ধাপাবলি।</p></div>
+          <div class="mission" data-ex="sort"><h4>রং বাছাই</h4><p>দুই ঘন দুই জোনে আলাদা করা।</p></div>
+          <div class="hr"></div>
+          <div class="empty">উদাহরণ ক্লিক করলে প্রোগ্রাম ট্যাবে ব্লক লোড হবে।</div>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal-veil" id="helpModal">
+  <div class="modal">
+    <h3>রক্সি — রোবোট আর্ম শিখুন</h3>
+    <p class="sub">রোবোট দামি, তাই আমরা স্পর্শ করে শিখি — এখানে আপনি আসল আর্ম ছোঁয়ার মতো অভিজ্ঞতা পাবেন।</p>
+    <div class="tour-steps">
+      <div class="tour-step"><div class="tour-num">1</div><div><b>দৃশ্য ঘোরান</b> — বাঁ ক্লিক টেনে ক্যামেরা; ডান-বোতাম প্যান; স্ক্রল জুম।</div></div>
+      <div class="tour-step"><div class="tour-num">2</div><div><b>রোবোট টানুন</b> — গ্রিপারে ধরে টেনে দেখুন: আর্ম নিজেই অনুসরণ করে (IK)।</div></div>
+      <div class="tour-step"><div class="tour-num">3</div><div><b>জয়েন্ট নিয়ন্ত্রণ</b> — ডান প্যানেলের স্লাইডারে প্রতিটি জয়েন্ট আলাদা করে চালান।</div></div>
+      <div class="tour-step"><div class="tour-num">4</div><div><b>প্রোগ্রাম</b> — 📸 দিয়ে পোজ সেভ করুন, তারপর MoveJ ব্লকে যোগ করুন; ▶ চাপলে আর্ম নাচবে।</div></div>
+      <div class="tour-step"><div class="tour-num">5</div><div><b>পিক অ্যান্ড প্লেস</b> — গ্রিপার বন্ধ করলে কাছের ঘন ধরে ফেলে; উদাহরণ ট্যাব দেখুন।</div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="btnHelpClose">শুরু করি!</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>

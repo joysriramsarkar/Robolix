@@ -1,0 +1,10 @@
+{
+  "name": "RoboGuru — রোবোটিক্স লার্নিং",
+  "short_name": "RoboGuru",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#FAFAF9",
+  "theme_color": "#0D9488",
+  "description": "শূন্য থেকে বিশ্বমানের রোবোটিক্স — বাংলায়, সিমুলেশনসহ।",
+  "icons": []
+}

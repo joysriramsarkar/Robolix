@@ -1,0 +1,391 @@
+{
+  "schema_version": "1.0",
+  "product": "RoboGuru",
+  "language": "bn",
+  "generated": "2026-12-20",
+  "levels": [
+    { "id": "L0", "name_bn": "Starter", "modules": ["M0", "M1"] },
+    { "id": "L1", "name_bn": "Builder", "modules": ["M2", "M3", "M4"] },
+    { "id": "L2", "name_bn": "Explorer", "modules": ["M5", "M6", "M7", "M8"] },
+    { "id": "L3", "name_bn": "Specialist", "modules": ["M9", "M10", "M11", "M12", "M13"] },
+    { "id": "L4", "name_bn": "Master", "modules": ["M14", "M15", "CAP"] }
+  ],
+  "modules": [
+    {
+      "id": "M0", "code": "M0", "level": "L0", "title_bn": "প্রস্তুতি ও কোর্স পরিচিতি",
+      "hours": 4, "prerequisites": [],
+      "lessons": [
+        { "id": "M0L1", "title_bn": "রোবোগুরু কীভাবে ব্যবহার করবেন", "type": "text", "minutes": 15 },
+        { "id": "M0L2", "title_bn": "সিমুলেটর ও প্লেগ্রাউন্ড পরিচিতি", "type": "interactive", "minutes": 25 },
+        { "id": "M0L3", "title_bn": "টুল সেটআপ (VS Code, Arduino IDE, Tinkercad)", "type": "text", "minutes": 30 },
+        { "id": "M0L4", "title_bn": "প্রজেক্ট লগ ও নোটবুক পদ্ধতি", "type": "text", "minutes": 20 },
+        { "id": "M0L5", "title_bn": "ডিবাগ মাইন্ডসেট — সমস্যা সমাধানের শিল্প", "type": "text", "minutes": 25 },
+        { "id": "M0L6", "title_bn": "কোর্স রোডম্যাপ ও লক্ষ্য নির্ধারণ", "type": "text", "minutes": 15 }
+      ],
+      "labs": ["hello-robot"],
+      "project": { "title_bn": "শেখার প্রস্তুতি চেকলিস্ট", "type": "checklist" },
+      "assessment": { "type": "quiz", "questions": 10, "pass_pct": 70 }
+    },
+    {
+      "id": "M1", "code": "M1", "level": "L0", "title_bn": "রোবোটিক্সের ভূমিকা",
+      "hours": 8, "prerequisites": ["M0"],
+      "lessons": [
+        { "id": "M1L1", "title_bn": "রোবোট কী? — সংজ্ঞা ও স্বয়ংক্রিয়তার স্তর", "type": "text", "minutes": 30 },
+        { "id": "M1L2", "title_bn": "রোবোটিক্সের ইতিহাস: Shakey থেকে আজকের হিউম্যানয়েড", "type": "text", "minutes": 35 },
+        { "id": "M1L3", "title_bn": "রোবোটিক্সের শাখা: ইন্ডাস্ট্রিয়াল, মোবাইল, মেডিকেল, স্পেস, অ্যাগ্রি, সোয়ার্ম", "type": "text", "minutes": 30 },
+        { "id": "M1L4", "title_bn": "Sense–Think–Act চক্র", "type": "interactive", "minutes": 30 },
+        { "id": "M1L5", "title_bn": "মেকাট্রনিক্স ট্রায়াঙ্গল: মেকানিক্স + ইলেকট্রনিক্স + সফটওয়্যার", "type": "text", "minutes": 25 },
+        { "id": "M1L6", "title_bn": "ইউনিট ও ডাইমেনশনাল অ্যানালাইসিস", "type": "text", "minutes": 30 },
+        { "id": "M1L7", "title_bn": "রোবোট নীতিশাস্ত্র ও সেফটি", "type": "text", "minutes": 25 },
+        { "id": "M1L8", "title_bn": "ক্যারিয়ার মানচিত্র: রোবোটিক্সে ভবিষ্যৎ", "type": "text", "minutes": 20 }
+      ],
+      "labs": ["sense-think-act-trace"],
+      "project": { "title_bn": "রোবোট টাইপ মাইন্ডম্যাপ + কেস স্টাডি রিপোর্ট", "type": "report" },
+      "assessment": { "type": "quiz+report", "questions": 15, "pass_pct": 70 }
+    },
+    {
+      "id": "M2", "code": "M2", "level": "L1", "title_bn": "ইলেকট্রনিক্স ফাউন্ডেশন",
+      "hours": 20, "prerequisites": ["M1"],
+      "lessons": [
+        { "id": "M2L1", "title_bn": "চার্জ, ভোল্টেজ, কারেন্ট, রেজিস্ট্যান্স", "type": "text", "minutes": 35 },
+        { "id": "M2L2", "title_bn": "ওহমের সূত্র ও পাওয়ার (P = VI)", "type": "interactive", "minutes": 35 },
+        { "id": "M2L3", "title_bn": "সিরিজ-প্যারালাল, ভোল্টেজ ডিভাইডার", "type": "interactive", "minutes": 30 },
+        { "id": "M2L4", "title_bn": "KVL ও KCL — সার্কিটের নিয়ম", "type": "text", "minutes": 35 },
+        { "id": "M2L5", "title_bn": "ব্রেডবোর্ড ওয়্যারিং ও LED সার্কিট", "type": "lab", "minutes": 40 },
+        { "id": "M2L6", "title_bn": "সুইচ, বাটন ও pull-up/pull-down", "type": "text", "minutes": 25 },
+        { "id": "M2L7", "title_bn": "ক্যাপাসিটর ও RC টাইম কনস্ট্যান্ট", "type": "text", "minutes": 25 },
+        { "id": "M2L8", "title_bn": "ডায়োড ও ট্রানজিস্টর দিয়ে লোড সুইচিং", "type": "text", "minutes": 35 },
+        { "id": "M2L9", "title_bn": "অ্যানালগ vs ডিজিটাল সিগন্যাল, গ্রাউন্ডিং ও নয়েজ", "type": "text", "minutes": 25 },
+        { "id": "M2L10", "title_bn": "মাল্টিমিটার, সোল্ডারিং ও ডেটাশিট পড়া", "type": "lab", "minutes": 40 }
+      ],
+      "labs": ["virtual-breadboard-divider", "led-blinker"],
+      "project": { "title_bn": "ব্যাটারি স্ট্যাটাস প্যানেল সার্কিট (৩-LED)", "type": "circuit-design" },
+      "assessment": { "type": "quiz+project", "questions": 20, "pass_pct": 70 }
+    },
+    {
+      "id": "M3", "code": "M3", "level": "L1", "title_bn": "প্রোগ্রামিং ফাউন্ডেশন",
+      "hours": 30, "prerequisites": ["M2"],
+      "lessons": [
+        { "id": "M3L1", "title_bn": "অ্যালগরিদম ও ফ্লোচার্ট", "type": "text", "minutes": 30 },
+        { "id": "M3L2", "title_bn": "ভ্যারিয়েবল, টাইপ, অপারেটর", "type": "text", "minutes": 35 },
+        { "id": "M3L3", "title_bn": "কন্ডিশন ও লুপ", "type": "interactive", "minutes": 40 },
+        { "id": "M3L4", "title_bn": "ফাংশন ও মডুলারিটি", "type": "text", "minutes": 35 },
+        { "id": "M3L5", "title_bn": "অ্যারে, বাফার ও ডেটা স্ট্রাকচার", "type": "text", "minutes": 35 },
+        { "id": "M3L6", "title_bn": "পয়েন্টার/রেফারেন্স বেসিক", "type": "text", "minutes": 30 },
+        { "id": "M3L7", "title_bn": "নন-ব্লকিং কোড ও millis() প্যাটার্ন", "type": "interactive", "minutes": 35 },
+        { "id": "M3L8", "title_bn": "ইভেন্ট ও ইন্টারাপ্ট ধারণা", "type": "text", "minutes": 25 },
+        { "id": "M3L9", "title_bn": "স্টেট মেশিন — রোবোটের মস্তিষ্ক", "type": "interactive", "minutes": 45 },
+        { "id": "M3L10", "title_bn": "ডিবাগিং কৌশল", "type": "text", "minutes": 25 },
+        { "id": "M3L11", "title_bn": "পাইথন ক্র্যাশ (ROS-এর প্রস্তুতি)", "type": "text", "minutes": 45 }
+      ],
+      "labs": ["patrol-robot-sim", "state-machine-playground"],
+      "project": { "title_bn": "ট্রাফিক লাইট কন্ট্রোলার + স্টেট-মেশিন মেজ এক্সপ্লোরার", "type": "code" },
+      "assessment": { "type": "coding-challenge+quiz", "questions": 20, "pass_pct": 75 }
+    },
+    {
+      "id": "M4", "code": "M4", "level": "L1", "title_bn": "মাইক্রোকন্ট্রোলার: Arduino থেকে ESP32",
+      "hours": 30, "prerequisites": ["M3"],
+      "lessons": [
+        { "id": "M4L1", "title_bn": "MCU আর্কিটেকচার: CPU, Flash, RAM, GPIO", "type": "text", "minutes": 35 },
+        { "id": "M4L2", "title_bn": "Arduino ইকোসিস্টেম ও C++ সিনট্যাক্স", "type": "lab", "minutes": 45 },
+        { "id": "M4L3", "title_bn": "setup()/loop() ও digital I/O", "type": "lab", "minutes": 35 },
+        { "id": "M4L4", "title_bn": "analogRead — ADC ও রেজল্যুশন", "type": "lab", "minutes": 35 },
+        { "id": "M4L5", "title_bn": "PWM — duty cycle ও frequency", "type": "interactive", "minutes": 35 },
+        { "id": "M4L6", "title_bn": "সিরিয়াল কমিউনিকেশন ও ডিবাগ", "type": "lab", "minutes": 30 },
+        { "id": "M4L7", "title_bn": "টাইমার ও ইন্টারাপ্ট", "type": "text", "minutes": 30 },
+        { "id": "M4L8", "title_bn": "পাওয়ার ম্যানেজমেন্ট ও sleep মোড", "type": "text", "minutes": 25 },
+        { "id": "M4L9", "title_bn": "ESP32: Wi-Fi, Bluetooth, dual-core", "type": "text", "minutes": 40 },
+        { "id": "M4L10", "title_bn": "প্রোটোকল: UART, I2C, SPI — কোনটা কখন", "type": "text", "minutes": 40 },
+        { "id": "M4L11", "title_bn": "ফার্মওয়্যার স্ট্রাকচার ও ব্যর্থতা ডিবাগিং", "type": "text", "minutes": 30 }
+      ],
+      "labs": ["virtual-arduino-blink", "serial-thermometer"],
+      "project": { "title_bn": "সিরিয়াল থার্মোমিটার + ব্যাটারি মনিটর", "type": "code+hardware" },
+      "assessment": { "type": "code-review+quiz", "questions": 25, "pass_pct": 75 }
+    },
+    {
+      "id": "M5", "code": "M5", "level": "L2", "title_bn": "সেন্সর",
+      "hours": 24, "prerequisites": ["M4"],
+      "lessons": [
+        { "id": "M5L1", "title_bn": "সেন্সর ট্যাক্সোনমি ও স্পেসিফিকেশন", "type": "text", "minutes": 30 },
+        { "id": "M5L2", "title_bn": "সিগন্যাল কন্ডিশনিং, রেঞ্জ ও রেজল্যুশন", "type": "text", "minutes": 30 },
+        { "id": "M5L3", "title_bn": "নয়েজ ও ফিল্টার: মুভিং অ্যাভারেজ, EMA", "type": "interactive", "minutes": 40 },
+        { "id": "M5L4", "title_bn": "কালম্যান ফিল্টার ইন্টুইশন", "type": "interactive", "minutes": 40 },
+        { "id": "M5L5", "title_bn": "IR সেন্সর (আনালগ ও ডিজিটাল)", "type": "text", "minutes": 30 },
+        { "id": "M5L6", "title_bn": "আল্ট্রাসনিক — টাইম-অফ-ফ্লাইট ও কোন", "type": "interactive", "minutes": 30 },
+        { "id": "M5L7", "title_bn": "রোটারি এনকোডার (quadrature, PPR)", "type": "interactive", "minutes": 35 },
+        { "id": "M5L8", "title_bn": "IMU: accelerometer + gyroscope, complementary filter", "type": "interactive", "minutes": 40 },
+        { "id": "M5L9", "title_bn": "কালার, টাচ ও টেম্পারেচার সেন্সর", "type": "text", "minutes": 25 },
+        { "id": "M5L10", "title_bn": "লিডার ও ডেপ্থ ক্যামেরা ইন্ট্রো", "type": "text", "minutes": 30 },
+        { "id": "M5L11", "title_bn": "ক্যালিব্রেশন: two-point ও lookup table", "type": "lab", "minutes": 35 },
+        { "id": "M5L12", "title_bn": "সেন্সর ফিউশন ধারণা", "type": "text", "minutes": 25 }
+      ],
+      "labs": ["filter-comparison-lab", "sensor-calibration-tool"],
+      "project": { "title_bn": "ডিজিটাল রুলার + অটো-স্টপ সেন্সর ইউনিট", "type": "code+hardware" },
+      "assessment": { "type": "data-analysis+quiz", "questions": 20, "pass_pct": 75 }
+    },
+    {
+      "id": "M6", "code": "M6", "level": "L2", "title_bn": "অ্যাকচুয়েটর ও পাওয়ার",
+      "hours": 20, "prerequisites": ["M5"],
+      "lessons": [
+        { "id": "M6L1", "title_bn": "DC মোটর পদার্থবিজ্ঞান: টর্ক, RPM, KV, back-EMF", "type": "text", "minutes": 35 },
+        { "id": "M6L2", "title_bn": "H-bridge ও মোটর ড্রাইভার (L298N, TB6612, MOSFET)", "type": "interactive", "minutes": 35 },
+        { "id": "M6L3", "title_bn": "PWM স্পিড কন্ট্রোল ও দিক পরিবর্তন", "type": "interactive", "minutes": 30 },
+        { "id": "M6L4", "title_bn": "সার্ভো মোটর (SG90, MG996R)", "type": "lab", "minutes": 30 },
+        { "id": "M6L5", "title_bn": "স্টেপার মোটর ও microstepping", "type": "text", "minutes": 30 },
+        { "id": "M6L6", "title_bn": "গিয়ারবক্স, গিয়ার রেশিও ও হুইল", "type": "interactive", "minutes": 30 },
+        { "id": "M6L7", "title_bn": "পাওয়ার সিস্টেম: Li-ion/LiPo, C-rating, প্রোটেকশন", "type": "text", "minutes": 35 },
+        { "id": "M6L8", "title_bn": "বাক কনভার্টার ও কারেন্ট সেন্সিং", "type": "text", "minutes": 25 },
+        { "id": "M6L9", "title_bn": "সুরক্ষা: ফাইজ, ডায়োড, নিরাপত্তা", "type": "text", "minutes": 20 },
+        { "id": "M6L10", "title_bn": "মোটর সিলেকশন হিসাব (load torque)", "type": "interactive", "minutes": 35 }
+      ],
+      "labs": ["virtual-dyno", "pwm-duty-graph"],
+      "project": { "title_bn": "মোটর সিলেকশন রিপোর্ট (হিসাবসহ)", "type": "report" },
+      "assessment": { "type": "quiz+report", "questions": 18, "pass_pct": 70 }
+    },
+    {
+      "id": "M7", "code": "M7", "level": "L2", "title_bn": "মেকানিক্স ও CAD ডিজাইন",
+      "hours": 24, "prerequisites": ["M6"],
+      "lessons": [
+        { "id": "M7L1", "title_bn": "ফোর্স, টর্ক ও মোমেন্ট বেসিক", "type": "text", "minutes": 30 },
+        { "id": "M7L2", "title_bn": "স্ট্রেস/স্ট্রেইন ও সেফটি ফ্যাক্টর", "type": "text", "minutes": 30 },
+        { "id": "M7L3", "title_bn": "CAD প্যারাডাইম: sketch → extrude → assembly", "type": "lab", "minutes": 45 },
+        { "id": "M7L4", "title_bn": "Fusion 360 / FreeCAD workflow", "type": "lab", "minutes": 45 },
+        { "id": "M7L5", "title_bn": "ডাইমেনশনিং, টলারেন্স ও fit", "type": "text", "minutes": 30 },
+        { "id": "M7L6", "title_bn": "3D প্রিন্টিং: layer, infill, orientation, support", "type": "text", "minutes": 35 },
+        { "id": "M7L7", "title_bn": "লেজার কাটিং ও শিট ম্যাটেরিয়াল", "type": "text", "minutes": 25 },
+        { "id": "M7L8", "title_bn": "ফাস্টেনার, জয়েন্ট ও চ্যাসিস ডিজাইন", "type": "text", "minutes": 30 },
+        { "id": "M7L9", "title_bn": "গিয়ার ট্রেন ও ডিফারেনশিয়াল", "type": "interactive", "minutes": 30 },
+        { "id": "M7L10", "title_bn": "ভরকেন্দ্র, স্টেবিলিটি ও টিপিং", "type": "interactive", "minutes": 30 },
+        { "id": "M7L11", "title_bn": "ম্যাটেরিয়াল গাইড: PLA, PETG, ABS, অ্যালুমিনিয়াম", "type": "text", "minutes": 25 }
+      ],
+      "labs": ["com-tipping-sim"],
+      "project": { "title_bn": "নিজের রোবোট চ্যাসিস ডিজাইন (CAD ফাইল + ড্রয়িং)", "type": "cad" },
+      "assessment": { "type": "design-review", "questions": 0, "pass_pct": 70 }
+    },
+    {
+      "id": "M8", "code": "M8", "level": "L2", "title_bn": "মোবাইল রোবট ★",
+      "hours": 40, "prerequisites": ["M7"],
+      "lessons": [
+        { "id": "M8L1", "title_bn": "হলোনোমিক vs নন-হলোনোমিক কনস্ট্রেইন্ট", "type": "text", "minutes": 30 },
+        { "id": "M8L2", "title_bn": "ডিফারেনশিয়াল ড্রাইভ কিনেমেটিক্স (forward/inverse)", "type": "interactive", "minutes": 45 },
+        { "id": "M8L3", "title_bn": "ওডোমেট্রি ও পোজ এস্টিমেশন", "type": "interactive", "minutes": 40 },
+        { "id": "M8L4", "title_bn": "স্কিড স্টিয়ারিং ও স্লিপ", "type": "text", "minutes": 25 },
+        { "id": "M8L5", "title_bn": "লাইন ফলোয়ার: bang-bang → P → PD → PID", "type": "interactive", "minutes": 50 },
+        { "id": "M8L6", "title_bn": "ওয়াল ফলোয়ার", "type": "interactive", "minutes": 35 },
+        { "id": "M8L7", "title_bn": "অবস্টাকল অভয়ডেন্স: Braitenberg ও পোটেনশিয়াল ফিল্ড", "type": "interactive", "minutes": 45 },
+        { "id": "M8L8", "title_bn": "মেজ সলভিং: ওয়াল-ফলো রুল, ফ্লাডফিল", "type": "interactive", "minutes": 45 },
+        { "id": "M8L9", "title_bn": "পাথ প্ল্যানিং: BFS ও A* ইন্ট্রো", "type": "interactive", "minutes": 45 },
+        { "id": "M8L10", "title_bn": "বিহেভিয়ার আর্কিটেকচার (subsumption)", "type": "text", "minutes": 30 },
+        { "id": "M8L11", "title_bn": "টেলিওপারেশন ও সেফটি", "type": "text", "minutes": 25 },
+        { "id": "M8L12", "title_bn": "সিস্টেম ইন্টিগ্রেশন ও ডিবাগিং", "type": "text", "minutes": 35 }
+      ],
+      "labs": ["challenge-L1-line", "challenge-L2-clean", "challenge-L3-speed", "challenge-L4-obstacle", "challenge-L5-wall", "challenge-L6-maze"],
+      "project": { "title_bn": "পূর্ণাঙ্গ অটোনোমাস মোবাইল রোবট (সিম) — ডকুমেন্টেশনসহ", "type": "sim-project" },
+      "assessment": { "type": "sim-scores+project+quiz", "questions": 25, "pass_pct": 75 }
+    },
+    {
+      "id": "M9", "code": "M9", "level": "L3", "title_bn": "কন্ট্রোল সিস্টেম ও PID ★",
+      "hours": 24, "prerequisites": ["M8"],
+      "lessons": [
+        { "id": "M9L1", "title_bn": "ওপেন-লুপ vs ক্লোজড-লুপ ফিডব্যাক", "type": "interactive", "minutes": 35 },
+        { "id": "M9L2", "title_bn": "ট্রান্সফার ফাংশন ইন্টুইশন", "type": "text", "minutes": 35 },
+        { "id": "M9L3", "title_bn": "P কন্ট্রোলার — ফিজিক্যাল অর্থ", "type": "interactive", "minutes": 35 },
+        { "id": "M9L4", "title_bn": "I কন্ট্রোলার ও ইন্টিগ্রাল উইন্ডআপ", "type": "interactive", "minutes": 35 },
+        { "id": "M9L5", "title_bn": "D কন্ট্রোলার ও ডেরিভেটিভ নয়েজ/ফিল্টার", "type": "interactive", "minutes": 35 },
+        { "id": "M9L6", "title_bn": "PID টিউনিং: ম্যানুয়াল ও Ziegler–Nichols", "type": "lab", "minutes": 50 },
+        { "id": "M9L7", "title_bn": "কাসকেড কন্ট্রোল (angle → speed loops)", "type": "interactive", "minutes": 40 },
+        { "id": "M9L8", "title_bn": "লিমিট, র‍্যাম্প ও anti-windup", "type": "text", "minutes": 25 },
+        { "id": "M9L9", "title_bn": "স্টেট-স্পেস ও স্টেবিলিটি (phase margin ইন্টুইশন)", "type": "text", "minutes": 40 },
+        { "id": "M9L10", "title_bn": "LQR ও MPC — আগাম ঝলক", "type": "text", "minutes": 30 },
+        { "id": "M9L11", "title_bn": "রিয়েল-ওয়ার্ল্ড টিউনিং: ব্যাটারি, ঘর্ষণ, লোড", "type": "text", "minutes": 30 }
+      ],
+      "labs": ["pid-tuning-lab", "pid-leaderboard"],
+      "project": { "title_bn": "লোড-ইনভ্যারিয়েন্ট ট্র্যাকিং রোবোট — টিউনিং রিপোর্টসহ", "type": "sim-project" },
+      "assessment": { "type": "tuning-challenge+quiz", "questions": 20, "pass_pct": 75 }
+    },
+    {
+      "id": "M10", "code": "M10", "level": "L3", "title_bn": "ROS 2 ও রোবোট সফটওয়্যার ★",
+      "hours": 36, "prerequisites": ["M3", "M9"],
+      "lessons": [
+        { "id": "M10L1", "title_bn": "রোবোট OS কেন — modularity ও reuse", "type": "text", "minutes": 25 },
+        { "id": "M10L2", "title_bn": "ROS 2 আর্কিটেকচার ও DDS", "type": "text", "minutes": 35 },
+        { "id": "M10L3", "title_bn": "নোড, টপিক, মেসেজ", "type": "lab", "minutes": 45 },
+        { "id": "M10L4", "title_bn": "সার্ভিস, অ্যাকশন, প্যারামিটার", "type": "lab", "minutes": 45 },
+        { "id": "M10L5", "title_bn": "লঞ্চ ফাইল ও ওয়ার্কস্পেস (colcon)", "type": "lab", "minutes": 35 },
+        { "id": "M10L6", "title_bn": "TF2 — কোঅর্ডিনেট ফ্রেম", "type": "interactive", "minutes": 40 },
+        { "id": "M10L7", "title_bn": "URDF/Xacro — রোবোট মডেল", "type": "lab", "minutes": 45 },
+        { "id": "M10L8", "title_bn": "সিমুলেটর: Gazebo / Webots", "type": "lab", "minutes": 45 },
+        { "id": "M10L9", "title_bn": "Nav2 — navigation stack", "type": "lab", "minutes": 50 },
+        { "id": "M10L10", "title_bn": "SLAM (slam_toolbox) ও occupancy grid", "type": "interactive", "minutes": 45 },
+        { "id": "M10L11", "title_bn": "ros2 bag ও ডিবাগিং (rqt, topic echo)", "type": "lab", "minutes": 30 },
+        { "id": "M10L12", "title_bn": "rclpy (Python) ও rclcpp পরিচিতি", "type": "lab", "minutes": 40 },
+        { "id": "M10L13", "title_bn": "RoboGuru সিম-ব্রিজ: সিম থেকে ROS টপিক", "type": "lab", "minutes": 40 }
+      ],
+      "labs": ["sim-ros-bridge", "nav2-sim"],
+      "project": { "title_bn": "টার্টলবট-স্টাইল নেভিগেশন স্ট্যাক (map → localization → planner → controller)", "type": "ros-project" },
+      "assessment": { "type": "lab-checklist+project+quiz", "questions": 25, "pass_pct": 75 }
+    },
+    {
+      "id": "M11", "code": "M11", "level": "L3", "title_bn": "কম্পিউটার ভিশন ফর রোবট",
+      "hours": 30, "prerequisites": ["M3"],
+      "lessons": [
+        { "id": "M11L1", "title_bn": "ইমেজ উপস্থাপনা: pixels, channels", "type": "text", "minutes": 25 },
+        { "id": "M11L2", "title_bn": "ক্যামেরা মডেল, FOV ও ক্যালিব্রেশন", "type": "interactive", "minutes": 35 },
+        { "id": "M11L3", "title_bn": "OpenCV বেসিক", "type": "lab", "minutes": 40 },
+        { "id": "M11L4", "title_bn": "কালার স্পেস (BGR/HSV) ও থ্রেশোল্ডিং", "type": "lab", "minutes": 40 },
+        { "id": "M11L5", "title_bn": "মরফোলজি, এজ (Canny) ও কন্টুর", "type": "lab", "minutes": 45 },
+        { "id": "M11L6", "title_bn": "টেমপ্লেট ম্যাচিং ও ফিডুশিয়াল মার্কার (ArUco)", "type": "lab", "minutes": 40 },
+        { "id": "M11L7", "title_bn": "লাইন ডিটেকশন (histogram, sliding window)", "type": "interactive", "minutes": 45 },
+        { "id": "M11L8", "title_bn": "অপটিক্যাল ফ্লো ইন্ট্রো", "type": "text", "minutes": 25 },
+        { "id": "M11L9", "title_bn": "ডিপ লার্নিং ডিটেকশন: CNN → YOLO/DETR", "type": "text", "minutes": 45 },
+        { "id": "M11L10", "title_bn": "এজ ডিপ্লয়মেন্ট (TFLite/ONNX) ও পারফরম্যান্স", "type": "text", "minutes": 35 }
+      ],
+      "labs": ["virtual-camera-pipeline", "camera-line-follower"],
+      "project": { "title_bn": "ক্যামেরা-ভিত্তিক লাইন ফলোয়ার (IR ছাড়া)", "type": "sim-project" },
+      "assessment": { "type": "pipeline-assignment+project", "questions": 15, "pass_pct": 75 }
+    },
+    {
+      "id": "M12", "code": "M12", "level": "L3", "title_bn": "রোবোট আর্ম",
+      "hours": 28, "prerequisites": ["M7", "M9"],
+      "lessons": [
+        { "id": "M12L1", "title_bn": "আর্মের শারীরতত্ত্ব: links, joints, DOF", "type": "text", "minutes": 30 },
+        { "id": "M12L2", "title_bn": "ওয়ার্কস্পেস ও DH প্যারামিটার", "type": "interactive", "minutes": 40 },
+        { "id": "M12L3", "title_bn": "ফরওয়ার্ড কিনেমেটিক্স (FK)", "type": "interactive", "minutes": 45 },
+        { "id": "M12L4", "title_bn": "ইনভার্স কিনেমেটিক্স (IK): জিওমেট্রিক ও নিউমেরিক", "type": "interactive", "minutes": 50 },
+        { "id": "M12L5", "title_bn": "জ্যাকোবিয়ান, ভেলোসিটি ও সিঙ্গুলারিটি", "type": "text", "minutes": 40 },
+        { "id": "M12L6", "title_bn": "ট্রাজেক্টরি প্ল্যানিং (joint vs task space)", "type": "interactive", "minutes": 40 },
+        { "id": "M12L7", "title_bn": "গ্রিপার ডিজাইন ও গ্রাসিং", "type": "text", "minutes": 30 },
+        { "id": "M12L8", "title_bn": "ফোর্স/টর্ক কন্ট্রোল ইন্ট্রো", "type": "text", "minutes": 30 },
+        { "id": "M12L9", "title_bn": "MoveIt ইন্ট্রো", "type": "lab", "minutes": 40 },
+        { "id": "M12L10", "title_bn": "কোলাবোরেটিভ রোবোট সেফটি (ISO/TS 15066)", "type": "text", "minutes": 25 },
+        { "id": "M12L11", "title_bn": "অ্যাপ্লিকেশন: পিক-অ্যান্ড-প্লেস, ওয়েল্ডিং, অ্যাসেম্বলি", "type": "text", "minutes": 25 }
+      ],
+      "labs": ["two-link-ik-lab", "pick-and-place-sim"],
+      "project": { "title_bn": "পিক-অ্যান্ড-প্লেস সেল সিমুলেশন", "type": "sim-project" },
+      "assessment": { "type": "ik-quiz+project", "questions": 18, "pass_pct": 75 }
+    },
+    {
+      "id": "M13", "code": "M13", "level": "L3", "title_bn": "ড্রোন/মাল্টিরোটর",
+      "hours": 24, "prerequisites": ["M9"],
+      "lessons": [
+        { "id": "M13L1", "title_bn": "কোয়াডকপ্টার গতিবিদ্যা: thrust, torque, yaw", "type": "interactive", "minutes": 40 },
+        { "id": "M13L2", "title_bn": "মোটর-প্রপ সিলেকশন (KV, prop size) ও ESC", "type": "text", "minutes": 35 },
+        { "id": "M13L3", "title_bn": "ফ্লাইট কন্ট্রোলার: rate → angle loops", "type": "interactive", "minutes": 45 },
+        { "id": "M13L4", "title_bn": "সেন্সর: IMU, ব্যারোমিটার, GPS, optical flow", "type": "text", "minutes": 30 },
+        { "id": "M13L5", "title_bn": "সেন্সর ফিউশন (EKF intro)", "type": "text", "minutes": 35 },
+        { "id": "M13L6", "title_bn": "হোভার ও ওয়েপয়েন্ট নেভিগেশন", "type": "interactive", "minutes": 40 },
+        { "id": "M13L7", "title_bn": "সেফটি: আর্মিং, RTH, geofence", "type": "text", "minutes": 25 },
+        { "id": "M13L8", "title_bn": "ড্রোন নিয়মকানুন ও ব্যাটারি/ফ্লাইট টাইম হিসাব", "type": "text", "minutes": 30 }
+      ],
+      "labs": ["hover-pid-sim", "waypoint-flight-sim"],
+      "project": { "title_bn": "স্বয়ংক্রিয় সার্ভে ফ্লাইট (ঘর ম্যাপিং)", "type": "sim-project" },
+      "assessment": { "type": "flight-test+quiz", "questions": 15, "pass_pct": 75 }
+    },
+    {
+      "id": "M14", "code": "M14", "level": "L4", "title_bn": "AI ফর রোবট",
+      "hours": 30, "prerequisites": ["M3", "M8"],
+      "lessons": [
+        { "id": "M14L1", "title_bn": "লিনিয়ার অ্যালজেব্রা ও প্রোব্যাবিলিটি রিফ্রেশ", "type": "text", "minutes": 40 },
+        { "id": "M14L2", "title_bn": "ML পাইপলাইন: data → model → eval", "type": "text", "minutes": 35 },
+        { "id": "M14L3", "title_bn": "নিউরাল নেটওয়ার্ক ইন্টুইশন ও gradient descent", "type": "interactive", "minutes": 45 },
+        { "id": "M14L4", "title_bn": "সুপারভাইজড লার্নিং: classification/regression", "type": "lab", "minutes": 40 },
+        { "id": "M14L5", "title_bn": "ট্রি ও SVM — দ্রুত ঝলক", "type": "text", "minutes": 25 },
+        { "id": "M14L6", "title_bn": "রিইনফোর্সমেন্ট লার্নিং: MDP, reward, policy", "type": "interactive", "minutes": 45 },
+        { "id": "M14L7", "title_bn": "Q-learning ও DQN ইন্টুইশন", "type": "interactive", "minutes": 45 },
+        { "id": "M14L8", "title_bn": "policy gradient ইন্টুইশন", "type": "text", "minutes": 30 },
+        { "id": "M14L9", "title_bn": "ইমিটেশন লার্নিং (behavior cloning)", "type": "text", "minutes": 30 },
+        { "id": "M14L10", "title_bn": "sim2real ও domain randomization", "type": "text", "minutes": 35 },
+        { "id": "M14L11", "title_bn": "এজ ML (TFLite/ONNX)", "type": "lab", "minutes": 35 },
+        { "id": "M14L12", "title_bn": "LLM + রোবোট (VLA মডেল) ও নৈতিকতা", "type": "text", "minutes": 35 }
+      ],
+      "labs": ["rl-training-gym"],
+      "project": { "title_bn": "RL-ট্রেইনড মেজ সলভার/লাইন ফলোয়ার (rule-based সাথে তুলনা)", "type": "sim-project" },
+      "assessment": { "type": "training-report+quiz", "questions": 20, "pass_pct": 75 }
+    },
+    {
+      "id": "M15", "code": "M15", "level": "L4", "title_bn": "ইন্ডাস্ট্রিয়াল ও অ্যাডভান্সড টপিক",
+      "hours": 20, "prerequisites": ["M10"],
+      "lessons": [
+        { "id": "M15L1", "title_bn": "PLC ও ইন্ডাস্ট্রিয়াল অটোমেশন (ladder logic)", "type": "text", "minutes": 35 },
+        { "id": "M15L2", "title_bn": "ফিল্ডবাস: CAN, Modbus", "type": "text", "minutes": 30 },
+        { "id": "M15L3", "title_bn": "RTOS ধারণা: task, scheduling, real-time", "type": "text", "minutes": 35 },
+        { "id": "M15L4", "title_bn": "IoT ও ক্লাউড (MQTT, telemetry dashboards)", "type": "lab", "minutes": 35 },
+        { "id": "M15L5", "title_bn": "SLAM গভীর: particle filter, graph-based", "type": "text", "minutes": 40 },
+        { "id": "M15L6", "title_bn": "মাল্টি-রোবোট ও ফ্লিট ম্যানেজমেন্ট", "type": "text", "minutes": 30 },
+        { "id": "M15L7", "title_bn": "হিউম্যান-রোবোট ইন্টারঅ্যাকশন (HRI)", "type": "text", "minutes": 25 },
+        { "id": "M15L8", "title_bn": "নিরাপত্তা স্ট্যান্ডার্ড: ISO 10218, ISO/TS 15066", "type": "text", "minutes": 35 },
+        { "id": "M15L9", "title_bn": "রিলায়েবিলিটি, মেইনটেন্যান্স ও ডিজিটাল টুইন", "type": "text", "minutes": 30 }
+      ],
+      "labs": ["digital-twin-case"],
+      "project": { "title_bn": "স্মার্ট ফ্যাক্টরি ডিজিটাল টুইন কেস স্টাডি", "type": "case-study" },
+      "assessment": { "type": "case-study+quiz", "questions": 15, "pass_pct": 70 }
+    },
+    {
+      "id": "CAP", "code": "Capstone", "level": "L4", "title_bn": "ক্যাপস্টোন: বিশ্বমানের রোবোট",
+      "hours": 40, "prerequisites": ["M8", "M9", "M10"],
+      "lessons": [
+        { "id": "CAPL1", "title_bn": "রিকোয়ারমেন্ট স্পেসিফিকেশন ও সিস্টেম ডিজাইন", "type": "text", "minutes": 40 },
+        { "id": "CAPL2", "title_bn": "রিস্ক রেজিস্টার ও ডিজাইন স্পাইরাল", "type": "text", "minutes": 30 },
+        { "id": "CAPL3", "title_bn": "প্রোটোটাইপিং ও ইটারেশন", "type": "lab", "minutes": 60 },
+        { "id": "CAPL4", "title_bn": "টেস্টিং: unit, integration, HIL, field test", "type": "lab", "minutes": 50 },
+        { "id": "CAPL5", "title_bn": "ডকুমেন্টেশন ও রিপোর্ট লেখা", "type": "text", "minutes": 35 },
+        { "id": "CAPL6", "title_bn": "ভিডিও ডেমো ও প্রেজেন্টেশন", "type": "text", "minutes": 30 },
+        { "id": "CAPL7", "title_bn": "কম্পিটিশন ট্র্যাক: WRO, RoboCup Junior, FIRST", "type": "text", "minutes": 40 },
+        { "id": "CAPL8", "title_bn": "ওপেন সোর্স, পেটেন্ট ও স্টার্টআপ পাথ", "type": "text", "minutes": 35 }
+      ],
+      "labs": [],
+      "project": { "title_bn": "সম্পূর্ণ রোবোট (সিম/হার্ডওয়্যার) + ডিজাইন ডক + টেস্ট রিপোর্ট + ডেমো ভিডিও", "type": "capstone" },
+      "assessment": { "type": "committee-review", "questions": 0, "pass_pct": 70 }
+    }
+  ],
+  "sim_challenges": [
+    { "id": "L1", "name_bn": "লাইন ফলোয়ার", "world": "line_simple", "win": "complete 1 lap", "module": "M8" },
+    { "id": "L2", "name_bn": "ধাক্কারহীন লাইন", "world": "line_obstacles", "win": "complete 1 lap, 0 collisions", "module": "M8" },
+    { "id": "L3", "name_bn": "গতি চ্যালেঞ্জ", "world": "line_curvy", "win": "fastest stable lap", "module": "M8" },
+    { "id": "L4", "name_bn": "অবস্টাকল কোর্স", "world": "obstacle_field", "win": "reach goal zone", "module": "M8" },
+    { "id": "L5", "name_bn": "ওয়াল ফলোয়ার", "world": "corridor", "win": "follow wall to exit", "module": "M8" },
+    { "id": "L6", "name_bn": "মেজ সলভার", "world": "maze", "win": "reach center", "module": "M8" },
+    { "id": "L7", "name_bn": "PID টিউন মাস্টার", "world": "line_curvy", "win": "min error within time", "module": "M9" },
+    { "id": "L8", "name_bn": "ফ্ল্যাগ ক্যাপচার", "world": "arena", "win": "capture flag vs opponent", "module": "CAP" }
+  ],
+  "resources": {
+    "books": [
+      { "title": "Make: Electronics (Platt)", "level": "beginner" },
+      { "title": "The Robot Builder's Bonanza (McComb)", "level": "beginner" },
+      { "title": "Programming Arduino (Monk)", "level": "beginner" },
+      { "title": "Robotics: Modelling, Planning and Control (Siciliano et al.)", "level": "intermediate" },
+      { "title": "Introduction to Autonomous Mobile Robots (Siegwart et al.)", "level": "intermediate" },
+      { "title": "Practical Electronics for Inventors (Scherz)", "level": "intermediate" },
+      { "title": "Modern Robotics (Lynch & Park)", "level": "advanced" },
+      { "title": "Probabilistic Robotics (Thrun, Burgard, Fox)", "level": "advanced" },
+      { "title": "Robot Operating System (ROS) — O'Kane", "level": "advanced" },
+      { "title": "Reinforcement Learning: An Introduction (Sutton & Barto, free)", "level": "ai" }
+    ],
+    "courses": [
+      "Coursera Robotics Specialization (UPenn)",
+      "edX Robotics MicroMasters (Columbia)",
+      "MIT OCW 6.141J / 2.12",
+      "Udacity Robotics Software Engineer Nanodegree",
+      "3Blue1Brown + Khan Academy (math intuition)",
+      "The Construct / Articulated Robotics (ROS)",
+      "NPTEL/Swayam robotics courses"
+    ],
+    "tools": [
+      "Tinkercad Circuits, Wokwa (circuit sim)",
+      "VS Code + PlatformIO, Arduino IDE",
+      "Fusion 360, FreeCAD (CAD)",
+      "PrusaSlicer/Cura (3D print)",
+      "RoboGuru Sim, Gazebo, Webots, CoppeliaSim",
+      "ROS 2 (Humble/Jazzy+)",
+      "OpenCV, Jupyter, PyTorch/TF, TFLite",
+      "Foxglove Studio, PlotJuggler (telemetry)"
+    ],
+    "hardware_kits": {
+      "starter": ["Arduino Uno R3", "breadboard kit", "LED/resistor/switch kit", "HC-SR04", "IR sensors x2", "SG90 servo", "jumper wires"],
+      "builder": ["ESP32", "TT/N20 motors + encoders", "L298N/TB6612", "chassis kit", "Li-ion + charger", "MPU6050"],
+      "pro": ["Raspberry Pi 5", "camera module", "LiDAR/ToF", "metal chassis", "soldering iron", "multimeter"],
+      "arm_drone": ["servo arm kit", "quad frame + flight controller"]
+    },
+    "competitions": ["World Robot Olympiad (WRO)", "RoboCup Junior", "FIRST Tech Challenge", "IEEE RAS programs", "national university robotics contests"]
+  }
+}

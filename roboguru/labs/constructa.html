@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>কনস্ট্রাক্টা — রোবোট বিল্ডার | RoboGuru ল্যাব</title>
+<style>
+/* RoboGuru Labs — Quiet Robotics Design System */
+:root{
+  --bg:#FAFAF9; --bg2:#F5F5F4; --surface:#FFFFFF; --ink:#1C1917; --ink2:#57534E;
+  --muted:#78716C; --line:#E7E5E4; --line2:#D6D3D1;
+  --teal:#0D9488; --teal-d:#0F766E; --teal-l:#CCFBF1; --teal-ll:#F0FDFA;
+  --amber:#D97706; --amber-l:#FEF3C7; --rose:#E11D48; --rose-l:#FFE4E6;
+  --sky:#0284C7; --sky-l:#E0F2FE; --violet:#7C3AED; --violet-l:#EDE9FE;
+  --green:#16A34A; --green-l:#DCFCE7; --slate:#475569; --slate-l:#F1F5F9;
+  --r-s:8px; --r-m:12px; --r-l:16px; --r-xl:22px;
+  --sh-1:0 1px 2px rgba(28,25,23,.05),0 1px 3px rgba(28,25,23,.06);
+  --sh-2:0 4px 12px rgba(28,25,23,.07),0 2px 4px rgba(28,25,23,.05);
+  --sh-3:0 12px 32px rgba(28,25,23,.11),0 4px 8px rgba(28,25,23,.06);
+  --font:"Hind Siliguri","Noto Sans Bengali",ui-sans-serif,system-ui,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:var(--font);background:var(--bg);color:var(--ink);
+  font-size:14.5px;line-height:1.55;-webkit-font-smoothing:antialiased;
+  overflow:hidden;user-select:none;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font-family:inherit;font-size:13px;color:var(--ink)}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px;border:2px solid var(--bg)}
+::-webkit-scrollbar-track{background:transparent}
+
+/* ---------- Top bar ---------- */
+.topbar{
+  height:56px;display:flex;align-items:center;gap:14px;padding:0 18px;
+  background:var(--surface);border-bottom:1px solid var(--line);
+  position:relative;z-index:40;flex:0 0 auto;
+}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+.brand-mark{
+  width:32px;height:32px;border-radius:10px;background:var(--teal);
+  display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;
+  box-shadow:0 2px 6px rgba(13,148,136,.35);
+}
+.brand-name{font-weight:700;font-size:16px;letter-spacing:-.2px}
+.brand-name span{color:var(--teal)}
+.brand-sub{font-size:11.5px;color:var(--muted);margin-top:-3px}
+.topnav{display:flex;gap:4px;margin-left:8px}
+.topnav a{
+  padding:7px 13px;border-radius:999px;font-size:13px;font-weight:500;
+  color:var(--ink2);text-decoration:none;transition:.18s;
+}
+.topnav a:hover{background:var(--bg2);color:var(--ink)}
+.topnav a.on{background:var(--ink);color:#fff}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
+
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 15px;border-radius:11px;
+  font-size:13px;font-weight:600;transition:.16s;white-space:nowrap;line-height:1;
+}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(13,148,136,.3)}
+.btn-primary:hover{background:var(--teal-d)}
+.btn-ghost{background:var(--surface);color:var(--ink);border:1px solid var(--line2)}
+.btn-ghost:hover{background:var(--bg2)}
+.btn-soft{background:var(--teal-ll);color:var(--teal-d)}
+.btn-soft:hover{background:var(--teal-l)}
+.btn-danger{background:var(--rose-l);color:var(--rose)}
+.btn-danger:hover{background:#FFC9D2}
+.btn-icon{width:34px;height:34px;padding:0;justify-content:center;border-radius:10px}
+.btn-sm{padding:6px 11px;font-size:12px;border-radius:9px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+
+/* ---------- Layout ---------- */
+.app{display:flex;flex-direction:column;height:100vh}
+.main{flex:1;display:flex;min-height:0}
+.panel{
+  background:var(--surface);display:flex;flex-direction:column;min-height:0;
+}
+.panel-left{width:272px;border-right:1px solid var(--line)}
+.panel-right{width:320px;border-left:1px solid var(--line)}
+.panel-head{
+  padding:13px 16px 10px;border-bottom:1px solid var(--line);flex:0 0 auto;
+}
+.panel-head h2{font-size:13.5px;font-weight:700;letter-spacing:.1px}
+.panel-head p{font-size:11.5px;color:var(--muted);margin-top:2px}
+.panel-body{flex:1;overflow-y:auto;overflow-x:hidden;padding:12px}
+.viewport{flex:1;position:relative;min-width:0;background:
+  radial-gradient(1200px 600px at 50% -10%,#FFFFFF 0%,var(--bg) 55%)}
+.viewport canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+
+/* ---------- Cards & chips ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);padding:16px}
+.card:hover{box-shadow:var(--sh-2)}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;
+  background:var(--bg2);font-size:12px;font-weight:500;color:var(--ink2);
+}
+.chip.teal{background:var(--teal-l);color:var(--teal-d)}
+.chip.amber{background:var(--amber-l);color:var(--amber)}
+.kbd{
+  display:inline-block;padding:1px 7px;border-radius:6px;background:var(--surface);
+  border:1px solid var(--line2);border-bottom-width:2px;font-family:var(--mono);
+  font-size:11px;color:var(--ink2);
+}
+
+/* ---------- Parts palette (Constructa) ---------- */
+.palette-group{margin-bottom:14px}
+.palette-title{
+  display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.7px;color:var(--muted);margin-bottom:8px;
+}
+.palette-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.part-card{
+  border:1px solid var(--line);border-radius:var(--r-m);padding:10px 8px 8px;
+  background:var(--surface);text-align:center;transition:.15s;cursor:grab;
+}
+.part-card:hover{border-color:var(--teal);box-shadow:0 2px 10px rgba(13,148,136,.14);transform:translateY(-1px)}
+.part-card:active{cursor:grabbing;transform:scale(.97)}
+.part-thumb{
+  width:46px;height:38px;margin:0 auto 6px;border-radius:9px;background:var(--bg2);
+  display:grid;place-items:center;
+}
+.part-name{font-size:11.5px;font-weight:600;color:var(--ink2);line-height:1.25}
+.dropzone{
+  border:1.5px dashed var(--line2);border-radius:var(--r-m);padding:16px 12px;
+  text-align:center;color:var(--muted);font-size:12px;transition:.15s;cursor:pointer;
+}
+.dropzone:hover,.dropzone.over{border-color:var(--teal);background:var(--teal-ll);color:var(--teal-d)}
+
+/* ---------- Viewport overlays ---------- */
+.vp-hint{
+  position:absolute;left:50%;bottom:18px;transform:translateX(-50%);
+  background:rgba(28,25,23,.78);color:#F5F5F4;font-size:12px;padding:8px 16px;
+  border-radius:999px;backdrop-filter:blur(8px);white-space:nowrap;pointer-events:none;
+  transition:opacity .4s;z-index:5;
+}
+.vp-tools{
+  position:absolute;top:14px;left:14px;display:flex;flex-direction:column;gap:8px;z-index:6;
+}
+.vp-tools .tool{
+  width:38px;height:38px;border-radius:12px;background:var(--surface);border:1px solid var(--line);
+  display:grid;place-items:center;box-shadow:var(--sh-1);transition:.15s;color:var(--ink2);
+}
+.vp-tools .tool:hover{color:var(--teal);border-color:var(--teal)}
+.vp-tools .tool.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.vp-badge{
+  position:absolute;top:14px;right:14px;display:flex;gap:8px;z-index:6;
+}
+.seg{display:flex;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:3px;box-shadow:var(--sh-1)}
+.seg button{padding:6px 13px;border-radius:8px;font-size:12px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--ink);color:#fff}
+
+/* selection floating toolbar */
+.seltools{
+  position:absolute;display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);
+  border-radius:12px;padding:5px;box-shadow:var(--sh-3);z-index:20;transform:translate(-50%,-120%);
+}
+.seltools button{
+  width:31px;height:31px;border-radius:8px;display:grid;place-items:center;color:var(--ink2);font-size:13px;
+}
+.seltools button:hover{background:var(--bg2);color:var(--ink)}
+.seltools button.del:hover{background:var(--rose-l);color:var(--rose)}
+.seltools .sep{width:1px;background:var(--line);margin:4px 2px}
+
+/* ---------- Properties sheet ---------- */
+.props{display:flex;flex-direction:column;gap:10px}
+.prop-row{display:flex;gap:8px;align-items:center}
+.prop-row label{font-size:11px;font-weight:600;color:var(--muted);width:52px;flex:0 0 auto}
+.field{
+  flex:1;display:flex;align-items:center;gap:5px;background:var(--bg2);border-radius:9px;
+  padding:6px 9px;border:1px solid transparent;transition:.15s;min-width:0;
+}
+.field:focus-within{border-color:var(--teal);background:var(--surface)}
+.field input,.field select{
+  width:100%;border:none;background:transparent;outline:none;font-size:12.5px;
+  font-weight:600;min-width:0;
+}
+.field .unit{font-size:10px;color:var(--muted);font-weight:600;flex:0 0 auto}
+.swatches{display:flex;gap:6px;flex-wrap:wrap}
+.swatch{width:26px;height:26px;border-radius:8px;cursor:pointer;border:2px solid transparent;transition:.12s}
+.swatch:hover{transform:scale(1.12)}
+.swatch.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--surface) inset}
+
+/* ---------- Blocks (programming) ---------- */
+.toolbox-cats{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+.cat-chip{
+  padding:5px 10px;border-radius:999px;font-size:11.5px;font-weight:600;
+  background:var(--bg2);color:var(--ink2);transition:.14s;
+}
+.cat-chip:hover{background:var(--line)}
+.cat-chip.on{background:var(--ink);color:#fff}
+.tblock{
+  border-radius:11px;padding:9px 12px;margin-bottom:7px;font-size:12.5px;font-weight:600;
+  color:#fff;cursor:grab;transition:.14s;display:flex;align-items:center;gap:8px;
+  box-shadow:0 1px 3px rgba(28,25,23,.18);
+}
+.tblock:hover{transform:translateX(3px);filter:brightness(1.06)}
+.tblock:active{cursor:grabbing}
+.workspace-wrap{position:relative;overflow:hidden;display:flex;flex-direction:column}
+.workspace{
+  flex:1;overflow-y:auto;padding:16px 18px 120px;display:flex;flex-direction:column;gap:6px;
+}
+.block{
+  border-radius:12px;padding:10px 12px;color:#fff;font-size:13px;font-weight:600;
+  box-shadow:0 2px 5px rgba(28,25,23,.16);position:relative;transition:box-shadow .15s;
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;line-height:1.3;
+}
+.block .b-actions{margin-left:auto;display:flex;gap:3px;opacity:0;transition:.15s}
+.block:hover .b-actions{opacity:1}
+.block .b-actions button{
+  width:24px;height:24px;border-radius:7px;background:rgba(255,255,255,.22);
+  color:#fff;display:grid;place-items:center;font-size:11px;
+}
+.block .b-actions button:hover{background:rgba(255,255,255,.38)}
+.block.dragging{opacity:.35}
+.block.ghost{
+  position:fixed;z-index:999;pointer-events:none;transform:rotate(1.5deg) scale(1.02);
+  box-shadow:var(--sh-3);opacity:.95;
+}
+.slot-num{
+  background:rgba(255,255,255,.25);border-radius:7px;padding:2px 7px;font-size:12px;
+  font-family:var(--mono);border:1.5px solid rgba(255,255,255,.4);
+}
+.slot-num input{
+  width:52px;background:transparent;border:none;outline:none;color:#fff;
+  font-family:var(--mono);font-size:12px;font-weight:700;text-align:center;
+}
+.slot-sel{
+  background:rgba(255,255,255,.25);border-radius:7px;border:1.5px solid rgba(255,255,255,.4);
+  padding:2px 5px;color:#fff;font-size:12px;font-weight:700;outline:none;
+}
+.slot-sel option{color:var(--ink)}
+.c-block{border-radius:12px;display:flex;flex-direction:column;gap:0}
+.c-head{border-radius:12px 12px 0 0}
+.c-body{
+  margin-left:14px;padding:8px 8px 8px 12px;display:flex;flex-direction:column;gap:6px;
+  border-left:4px solid rgba(255,255,255,.5);min-height:26px;
+  background:rgba(0,0,0,.10);border-radius:0 0 10px 10px;
+}
+.c-foot{
+  height:16px;border-radius:0 0 12px 12px;opacity:.92;
+}
+.insert-line{
+  height:5px;border-radius:3px;background:var(--teal);margin:1px 6px;
+  box-shadow:0 0 8px rgba(13,148,136,.5);
+}
+.drop-hint{outline:2px dashed var(--teal);outline-offset:2px;border-radius:12px}
+
+/* block colors */
+.b-move{background:#0E7490} .b-sense{background:#0369A1} .b-logic{background:#7C3AED}
+.b-loop{background:#B45309} .b-var{background:#BE185D} .b-util{background:#475569}
+.b-grip{background:#15803D} .b-arm{background:#0F766E}
+
+/* ---------- Code & telemetry ---------- */
+.code-pane{
+  background:#1C1917;color:#E7E5E4;border-radius:var(--r-m);padding:13px;
+  font-family:var(--mono);font-size:11.5px;line-height:1.65;overflow:auto;
+  flex:1;min-height:0;user-select:text;white-space:pre;
+}
+.telemetry{
+  background:#111827;color:#A7F3D0;border-radius:var(--r-m);padding:11px 13px;
+  font-family:var(--mono);font-size:11px;line-height:1.7;overflow-y:auto;height:132px;flex:0 0 auto;
+}
+.telemetry .t-h{color:#6EE7B7;font-weight:700}
+.tabs{display:flex;gap:3px;background:var(--bg2);padding:3px;border-radius:11px}
+.tabs button{padding:6px 13px;border-radius:8px;font-size:12px;font-weight:600;color:var(--muted)}
+.tabs button.on{background:var(--surface);color:var(--ink);box-shadow:var(--sh-1)}
+
+/* ---------- Modals & toasts ---------- */
+.modal-veil{
+  position:fixed;inset:0;background:rgba(28,25,23,.45);backdrop-filter:blur(6px);
+  display:grid;place-items:center;z-index:100;opacity:0;pointer-events:none;transition:.22s;
+}
+.modal-veil.show{opacity:1;pointer-events:auto}
+.modal{
+  width:min(620px,92vw);max-height:84vh;overflow-y:auto;background:var(--surface);
+  border-radius:var(--r-xl);padding:26px 28px;box-shadow:var(--sh-3);
+  transform:translateY(14px) scale(.98);transition:.22s;
+}
+.modal-veil.show .modal{transform:none}
+.modal h3{font-size:19px;font-weight:700;letter-spacing:-.2px;margin-bottom:6px}
+.modal .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.tour-steps{display:flex;flex-direction:column;gap:10px}
+.tour-step{display:flex;gap:12px;align-items:flex-start;padding:11px 13px;border-radius:var(--r-m);background:var(--bg2)}
+.tour-num{
+  width:26px;height:26px;flex:0 0 auto;border-radius:999px;background:var(--teal);color:#fff;
+  display:grid;place-items:center;font-size:12px;font-weight:700;
+}
+.toast-wrap{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;gap:8px;align-items:center}
+.toast{
+  background:var(--ink);color:#FAFAF9;font-size:13px;font-weight:500;
+  padding:10px 18px;border-radius:12px;box-shadow:var(--sh-3);
+  animation:toastIn .25s ease;display:flex;gap:9px;align-items:center;
+}
+.toast.ok::before{content:"✓";color:#5EEAD4;font-weight:800}
+.toast.err::before{content:"!";color:#FDA4AF;font-weight:800}
+@keyframes toastIn{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+
+/* ---------- Hub (index) ---------- */
+.hub{overflow-y:auto;height:100vh;user-select:text}
+.hub-hero{
+  max-width:1080px;margin:0 auto;padding:64px 28px 30px;text-align:center;
+}
+.hub-hero h1{font-size:clamp(30px,5vw,46px);font-weight:800;letter-spacing:-1px;line-height:1.2}
+.hub-hero h1 span{color:var(--teal)}
+.hub-hero p{max-width:560px;margin:16px auto 0;color:var(--ink2);font-size:16px}
+.hub-grid{
+  max-width:1080px;margin:26px auto 0;padding:0 28px;display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;
+}
+.lab-card{
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-xl);
+  overflow:hidden;text-decoration:none;color:inherit;transition:.2s;display:flex;flex-direction:column;
+}
+.lab-card:hover{transform:translateY(-5px);box-shadow:var(--sh-3);border-color:var(--line2)}
+.lab-art{height:168px;display:grid;place-items:center;position:relative;overflow:hidden}
+.lab-body{padding:20px 22px 22px;display:flex;flex-direction:column;gap:10px;flex:1}
+.lab-body h2{font-size:19px;font-weight:700;display:flex;align-items:center;gap:9px}
+.lab-body p{color:var(--ink2);font-size:13.5px;line-height:1.6}
+.lab-feats{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.lab-feats div{font-size:12.5px;color:var(--ink2);display:flex;gap:8px;align-items:center}
+.lab-feats div::before{content:"◆";color:var(--teal);font-size:8px}
+.lab-cta{
+  margin-top:auto;display:flex;align-items:center;justify-content:space-between;
+  padding-top:14px;border-top:1px solid var(--line);font-weight:700;font-size:13.5px;color:var(--teal-d);
+}
+.hub-foot{
+  max-width:1080px;margin:44px auto 0;padding:26px 28px 48px;color:var(--muted);font-size:12.5px;
+  border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+}
+.hub-foot a{color:var(--teal-d);text-decoration:none}
+
+/* ---------- Arm panel (Rocksi) ---------- */
+.joint-row{display:flex;flex-direction:column;gap:5px;margin-bottom:11px}
+.joint-top{display:flex;justify-content:space-between;align-items:center;font-size:12px}
+.joint-top b{font-weight:700}
+.joint-top span{font-family:var(--mono);font-size:11.5px;color:var(--teal-d);font-weight:700}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:99px;
+  background:var(--line);outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:17px;height:17px;border-radius:50%;
+  background:var(--teal);border:3px solid #fff;box-shadow:0 1px 5px rgba(13,148,136,.45);cursor:pointer;
+}
+.pose-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.pose-cell{
+  background:var(--bg2);border-radius:9px;padding:7px 8px;text-align:center;
+}
+.pose-cell .v{font-family:var(--mono);font-size:12px;font-weight:700}
+.pose-cell .l{font-size:9.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+
+/* runbar */
+.runbar{
+  display:flex;align-items:center;gap:8px;padding:10px 16px;background:var(--surface);
+  border-top:1px solid var(--line);flex:0 0 auto;
+}
+.run-status{
+  display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--muted);
+  margin-left:auto;
+}
+.dot{width:8px;height:8px;border-radius:99px;background:var(--line2)}
+.dot.run{background:var(--green);box-shadow:0 0 8px rgba(22,163,74,.6);animation:pulse 1.1s infinite}
+.dot.pause{background:var(--amber)}
+@keyframes pulse{50%{opacity:.45}}
+
+/* mission cards */
+.mission{
+  border:1px solid var(--line);border-radius:var(--r-m);padding:11px 13px;margin-bottom:8px;
+  cursor:pointer;transition:.15s;
+}
+.mission:hover{border-color:var(--teal);background:var(--teal-ll)}
+.mission.on{border-color:var(--teal);background:var(--teal-l)}
+.mission h4{font-size:12.5px;font-weight:700;display:flex;justify-content:space-between}
+.mission p{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.5}
+
+/* misc */
+.hr{height:1px;background:var(--line);margin:13px 0}
+.section-label{font-size:10.5px;font-weight:800;letter-spacing:.9px;text-transform:uppercase;color:var(--muted);margin:14px 0 8px}
+.empty{
+  text-align:center;color:var(--muted);font-size:12.5px;padding:26px 12px;line-height:1.7;
+}
+.empty .big{font-size:30px;margin-bottom:6px}
+a.plain{color:var(--teal-d);text-decoration:none;font-weight:600}
+a.plain:hover{text-decoration:underline}
+.mono{font-family:var(--mono)}
+.num{font-variant-numeric:tabular-nums}
+@media (max-width:980px){
+  .panel-left{width:220px}.panel-right{width:260px}
+  .brand-sub{display:none}
+}
+
+/* ---------- code syntax colors ---------- */
+.code-pane .tk-c{color:#7C8A96;font-style:italic}
+.code-pane .tk-s{color:#A5E8C4}
+.code-pane .tk-n{color:#F0B775}
+.code-pane .tk-k{color:#7DD3FC;font-weight:700}
+.code-pane .tk-f{color:#C4B5FD}
+
+/* ---------- gradient hover border for lab cards ---------- */
+.lab-card{position:relative;background:var(--surface)}
+.lab-card::before{
+  content:"";position:absolute;inset:-1.5px;border-radius:var(--r-xl);z-index:-1;
+  background:linear-gradient(120deg,#0D9488,#0284C7,#7C3AED,#0D9488);
+  background-size:300% 300%;opacity:0;transition:opacity .25s;
+}
+.lab-card:hover::before{opacity:.55;animation:gradShift 4.5s linear infinite}
+@keyframes gradShift{to{background-position:300% 0}}
+
+/* ---------- hero canvas ---------- */
+.hero-art{
+  width:min(560px,86vw);height:170px;margin:22px auto 0;display:block;
+  border-radius:var(--r-xl);background:linear-gradient(180deg,#F0FDFA,#F8FAFC);
+  border:1px solid var(--line);
+}
+.hero-h1-grad span{
+  background:linear-gradient(120deg,#0D9488,#0284C7);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+
+/* ---------- misc polish ---------- */
+.btn{letter-spacing:.1px}
+.tblock{position:relative;overflow:hidden}
+.tblock::after{
+  content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 30%,rgba(255,255,255,.18) 50%,transparent 70%);
+  transform:translateX(-120%);transition:transform .45s;
+}
+.tblock:hover::after{transform:translateX(120%)}
+.mission .chip{transition:.2s}
+.part-card .part-thumb svg{transition:transform .18s}
+.part-card:hover .part-thumb svg{transform:scale(1.14)}
+.pulse-once{animation:pulseOnce .5s ease}
+@keyframes pulseOnce{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="brand" href="index.html">
+      <div class="brand-mark">R</div>
+      <div>
+        <div class="brand-name">RoboGuru <span>ল্যাব</span></div>
+        <div class="brand-sub">কনস্ট্রাক্টা · রোবোট বিল্ডার</div>
+      </div>
+    </a>
+    <nav class="topnav">
+      <a href="constructa.html" class="on">কনস্ট্রাক্টা</a>
+      <a href="blocks-sim.html">ব্লক-সিম</a>
+      <a href="rocksi.html">রক্সি</a>
+    </nav>
+    <div class="top-actions">
+      <button class="btn btn-ghost btn-icon" id="btnUndo" title="আন্ডু (Ctrl+Z)">↶</button>
+      <button class="btn btn-ghost btn-icon" id="btnRedo" title="রিডু (Ctrl+Y)">↷</button>
+      <button class="btn btn-ghost btn-sm" id="btnSave">সেভ</button>
+      <button class="btn btn-ghost btn-sm" id="btnExport">এক্সপোর্ট</button>
+      <button class="btn btn-ghost btn-sm" id="btnImportJson">ইমপোর্ট</button>
+      <button class="btn btn-primary btn-sm" id="btnHelp">সাহায্য</button>
+    </div>
+  </header>
+  <div class="main">
+    <aside class="panel panel-left">
+      <div class="panel-head">
+        <h2>পার্টস লাইব্রেরি</h2>
+        <p>পার্টে ক্লিক করে দৃশ্যে যোগ করুন</p>
+      </div>
+      <div class="panel-body" id="palette">
+        <div class="palette-group">
+          <div class="palette-title">◆ মৌলিক আকৃতি · Basic shapes</div>
+          <div class="palette-grid" id="grpBasic"></div>
+        </div>
+        <div class="palette-group">
+          <div class="palette-title">◆ যান্ত্রিক পার্টস · Mechanical</div>
+          <div class="palette-grid" id="grpMech"></div>
+        </div>
+        <div class="palette-group">
+          <div class="palette-title">◆ স্টার্টার প্রজেক্ট</div>
+          <div class="palette-grid" id="grpStarter"></div>
+        </div>
+        <div class="palette-group">
+          <div class="palette-title">◆ আমার পার্টস · My parts</div>
+          <div class="palette-grid" id="grpMine"></div>
+          <div class="dropzone" id="dropImport">
+            ফাইল টেনে আনুন বা ক্লিক করুন<br>
+            <b style="color:var(--teal-d)">STL</b> 3D মডেল ইমপোর্ট
+          </div>
+          <input type="file" id="fileSTL" accept=".stl" hidden>
+        </div>
+      </div>
+    </aside>
+    <div class="viewport" id="viewport">
+      <canvas id="canvas"></canvas>
+      <div class="vp-tools">
+        <button class="tool on" id="toolSelect" title="নির্বাচন">▣</button>
+        <button class="tool" id="toolGrid" title="গ্রিড স্ন্যাপ">#</button>
+        <button class="tool" id="toolAxes" title="অক্ষ">✛</button>
+        <button class="tool" id="toolFrame" title="সব দেখাও (F)">⛶</button>
+      </div>
+      <div class="vp-badge">
+        <div class="seg" id="segView">
+          <button class="on" data-view="persp">3D</button>
+          <button data-view="top">উপরে</button>
+          <button data-view="front">সামনে</button>
+        </div>
+      </div>
+      <div class="vp-hint" id="vpHint">
+        পার্ট ক্লিক বা টেনে যোগ করুন · অবজেক্ট টেনে সরান (<span class="kbd">Shift</span> = মাটির সমতলে) · ডান-ড্র্যাগ = প্যান · স্ক্রল = জুম · <span class="kbd">F</span> = ফ্রেম
+      </div>
+    </div>
+    <aside class="panel panel-right">
+      <div class="panel-head">
+        <h2>বৈশিষ্ট্য · Properties</h2>
+        <p id="selName">কোনো অবজেক্ট নির্বাচিত নেই</p>
+      </div>
+      <div class="panel-body">
+        <div id="propsEmpty" class="empty">
+          <div class="big">⬢</div>
+          দৃশ্যে কোনো অবজেক্ট ক্লিক করুন<br>অথবা বাঁ প্যানেল থেকে পার্ট যোগ করুন
+        </div>
+        <div id="props" class="props" style="display:none">
+          <div class="section-label">অবস্থান · Position</div>
+          <div class="prop-row"><label>X</label><div class="field"><input type="number" id="pX" step="0.5"><span class="unit">cm</span></div></div>
+          <div class="prop-row"><label>Y</label><div class="field"><input type="number" id="pY" step="0.5"><span class="unit">cm</span></div></div>
+          <div class="prop-row"><label>Z</label><div class="field"><input type="number" id="pZ" step="0.5"><span class="unit">cm</span></div></div>
+          <div class="section-label">ঘূর্ণন · Rotation</div>
+          <div class="prop-row"><label>RX</label><div class="field"><input type="number" id="rX" step="5"><span class="unit">°</span></div></div>
+          <div class="prop-row"><label>RY</label><div class="field"><input type="number" id="rY" step="5"><span class="unit">°</span></div></div>
+          <div class="prop-row"><label>RZ</label><div class="field"><input type="number" id="rZ" step="5"><span class="unit">°</span></div></div>
+          <div class="section-label">মাপ · Size</div>
+          <div class="prop-row"><label>W</label><div class="field"><input type="number" id="sX" step="0.5" min="0.2"><span class="unit">cm</span></div></div>
+          <div class="prop-row"><label>H</label><div class="field"><input type="number" id="sY" step="0.5" min="0.2"><span class="unit">cm</span></div></div>
+          <div class="prop-row"><label>D</label><div class="field"><input type="number" id="sZ" step="0.5" min="0.2"><span class="unit">cm</span></div></div>
+          <div class="section-label">রং · Color</div>
+          <div class="swatches" id="swatches"></div>
+          <div class="hr"></div>
+          <div class="prop-row">
+            <button class="btn btn-soft btn-sm" id="btnDup" style="flex:1">ডুপ্লিকেট</button>
+            <button class="btn btn-danger btn-sm" id="btnDel" style="flex:1">ডিলিট</button>
+          </div>
+        </div>
+        <div class="hr"></div>
+        <div class="section-label">দৃশ্যের তালিকা · Scene</div>
+        <div id="sceneTree"></div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<div class="modal-veil" id="helpModal">
+  <div class="modal">
+    <h3>কনস্ট্রাক্টা — কীভাবে ব্যবহার করবেন</h3>
+    <p class="sub">নিজের রোবোট বানান — ছোট ছোট পার্টস জোড়া লাগিয়ে।</p>
+    <div class="tour-steps">
+      <div class="tour-step"><div class="tour-num">1</div><div><b>পার্ট যোগ করুন</b> — বাঁ প্যানেলের যেকোনো পার্টে ক্লিক করুন; পার্ট মাঝখানে আসবে।</div></div>
+      <div class="tour-step"><div class="tour-num">2</div><div><b>সরান</b> — অবজেক্টে ধরে টেনে সরান; দূরত্ব একই থাকে (বড়ো-ছোটো দেখাবে না)। <span class="kbd">Shift</span> ধরে টানলে মাটির সমতলে সরবে। ডান প্যানেলে সঠিক মান দিন।</div></div>
+      <div class="tour-step"><div class="tour-num">3</div><div><b>ক্যামেরা</b> — খালি জায়গায় টেনে ঘোরান · ডান-বোতামে টেনে প্যান · স্ক্রলে জুম · <span class="kbd">F</span> চাপলে সব দেখাবে।</div></div>
+      <div class="tour-step"><div class="tour-num">4</div><div><b>স্টার্টার প্রজেক্ট</b> — প্রস্তুত রোবোট (ডিফ-ড্রাইভ, আর্ম, রোভার) এক ক্লিকে লোড করুন, তারপর নিজের মতো বদলান।</div></div>
+      <div class="tour-step"><div class="tour-num">5</div><div><b>STL ইমপোর্ট</b> — নিজের 3D মডেল (STL) টেনে এনে দৃশ্যে বসান। সব কিছু ব্রাউজারেই সেভ থাকে।</div></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="btnClearAll">দৃশ্য খালি করুন</button>
+      <button class="btn btn-primary" id="btnHelpClose">শুরু করি!</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<script>
+/* RoboGuru Labs — mini 3D engine v2 (canvas 2D, painter's algorithm, gradient shading) */
+(function(global){
+"use strict";
+
+/* ---------- vectors & matrices (column-major mat4) ---------- */
+const V = {
+  add:(a,b)=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]],
+  sub:(a,b)=>[a[0]-b[0],a[1]-b[1],a[2]-b[2]],
+  mul:(a,s)=>[a[0]*s,a[1]*s,a[2]*s],
+  dot:(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],
+  cross:(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],
+  len:a=>Math.hypot(a[0],a[1],a[2]),
+  norm(a){const l=Math.hypot(a[0],a[1],a[2])||1;return [a[0]/l,a[1]/l,a[2]/l];},
+  lerp:(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]
+};
+
+const M = {
+  ident:()=>[1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1],
+  mul(a,b){
+    const o=new Array(16);
+    for(let c=0;c<4;c++)for(let r=0;r<4;r++){
+      let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];
+      o[c*4+r]=s;
+    }
+    return o;
+  },
+  translate:(x,y,z)=>[1,0,0,0, 0,1,0,0, 0,0,1,0, x,y,z,1],
+  scale:(x,y,z)=>[x,0,0,0, 0,y,0,0, 0,0,z,0, 0,0,0,1],
+  rotX(t){const c=Math.cos(t),s=Math.sin(t);return [1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1];},
+  rotY(t){const c=Math.cos(t),s=Math.sin(t);return [c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1];},
+  rotZ(t){const c=Math.cos(t),s=Math.sin(t);return [c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1];},
+  perspective(fov,aspect,near,far){
+    const f=1/Math.tan(fov/2), nf=1/(near-far);
+    return [f/aspect,0,0,0, 0,f,0,0, 0,0,(far+near)*nf,-1, 0,0,2*far*near*nf,0];
+  },
+  lookAt(eye,target,up){
+    const z=V.norm(V.sub(eye,target));
+    const x=V.norm(V.cross(up,z));
+    const y=V.cross(z,x);
+    return [x[0],y[0],z[0],0, x[1],y[1],z[1],0, x[2],y[2],z[2],0,
+            -V.dot(x,eye),-V.dot(y,eye),-V.dot(z,eye),1];
+  },
+  apply(m,p){
+    const x=p[0],y=p[1],z=p[2];
+    return [m[0]*x+m[4]*y+m[8]*z+m[12], m[1]*x+m[5]*y+m[9]*z+m[13], m[2]*x+m[6]*y+m[10]*z+m[14]];
+  },
+  applyDir(m,p){
+    const x=p[0],y=p[1],z=p[2];
+    return [m[0]*x+m[4]*y+m[8]*z, m[1]*x+m[5]*y+m[9]*z, m[2]*x+m[6]*y+m[10]*z];
+  },
+  trs(pos,rot,scale){
+    const s=scale||[1,1,1], r=rot||[0,0,0];
+    let m=M.translate(pos[0],pos[1],pos[2]);
+    m=M.mul(m,M.rotY(r[1]||0));
+    m=M.mul(m,M.rotX(r[0]||0));
+    m=M.mul(m,M.rotZ(r[2]||0));
+    m=M.mul(m,M.scale(s[0],s[1],s[2]));
+    return m;
+  }
+};
+
+/* ---------- color helpers ---------- */
+function hexRgb(hex){
+  hex=String(hex).replace('#','');
+  if(hex.length===3)hex=hex.split('').map(c=>c+c).join('');
+  const n=parseInt(hex,16);
+  return [(n>>16)&255,(n>>8)&255,n&255];
+}
+function rgbHex(r,g,b){
+  return '#'+[r,g,b].map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+}
+function shade(hex,f,warm){
+  const [r,g,b]=hexRgb(hex);
+  let R=r,G=g,B=b;
+  if(f<=1){R=r*f;G=g*f;B=b*f;}
+  else{const t=f-1;R=r+(255-r)*t;G=g+(255-g)*t;B=b+(255-b)*t;}
+  // warm/cool tint: warm>0 → earth bounce, warm<0 → sky cool
+  if(warm>0){R+=14*warm;G+=7*warm;B-=6*warm;}
+  else if(warm<0){R+=2*warm;G+=6*warm;B+=16*warm;}
+  return rgbHex(R,G,B);
+}
+
+/* ---------- mesh builders ---------- */
+function Mesh(verts,faces,closed){return {verts,faces,closed:closed!==false};}
+
+function box(w,h,d){
+  const x=w/2,y=h/2,z=d/2;
+  const verts=[[-x,-y,-z],[x,-y,-z],[x,y,-z],[-x,y,-z],[-x,-y,z],[x,-y,z],[x,y,z],[-x,y,z]];
+  const faces=[[0,1,2,3],[5,4,7,6],[4,0,3,7],[1,5,6,2],[3,2,6,7],[4,5,1,0]];
+  return Mesh(verts,faces);
+}
+function cylinder(r,h,seg,rt){
+  seg=seg||18; const y=h/2, rTop=(rt===undefined)?r:rt;
+  const verts=[],faces=[];
+  for(let i=0;i<seg;i++){
+    const a=i/seg*Math.PI*2;
+    verts.push([Math.cos(a)*r,-y,Math.sin(a)*r]);
+    verts.push([Math.cos(a)*rTop,y,Math.sin(a)*rTop]);
+  }
+  for(let i=0;i<seg;i++){
+    const j=(i+1)%seg;
+    faces.push([i*2,j*2,j*2+1,i*2+1]);
+  }
+  // single n-gon caps (no triangle fans)
+  const top=[],bot=[];
+  for(let i=0;i<seg;i++){
+    top.push(i*2+1);
+    bot.push((seg-1-i)*2);
+  }
+  faces.push(top);
+  faces.push(bot);
+  return Mesh(verts,faces);
+}
+function cone(r,h,seg){return cylinder(r,h,seg,0.001);}
+function sphere(r,segU,segV){
+  segU=segU||14; segV=segV||10;
+  const verts=[],faces=[];
+  for(let v=0;v<=segV;v++){
+    const phi=v/segV*Math.PI;
+    for(let u=0;u<segU;u++){
+      const th=u/segU*Math.PI*2;
+      verts.push([Math.sin(phi)*Math.cos(th)*r, Math.cos(phi)*r, Math.sin(phi)*Math.sin(th)*r]);
+    }
+  }
+  for(let v=0;v<segV;v++)for(let u=0;u<segU;u++){
+    const u2=(u+1)%segU;
+    faces.push([v*segU+u, v*segU+u2, (v+1)*segU+u2, (v+1)*segU+u]);
+  }
+  return Mesh(verts,faces);
+}
+function torus(R,r,segU,segV){
+  segU=segU||18; segV=segV||10;
+  const verts=[],faces=[];
+  for(let i=0;i<segU;i++){
+    const u=i/segU*Math.PI*2;
+    for(let j=0;j<segV;j++){
+      const v=j/segV*Math.PI*2;
+      const cx=R+Math.cos(v)*r;
+      verts.push([Math.cos(u)*cx, Math.sin(v)*r, Math.sin(u)*cx]);
+    }
+  }
+  for(let i=0;i<segU;i++)for(let j=0;j<segV;j++){
+    const i2=(i+1)%segU, j2=(j+1)%segV;
+    faces.push([i*segV+j, i2*segV+j, i2*segV+j2, i*segV+j2]);
+  }
+  return Mesh(verts,faces);
+}
+/* merge composite parts: list of {mesh, pos?, rot?} → single mesh */
+function merge(parts){
+  const verts=[],faces=[];
+  for(const p of parts){
+    const m=M.trs(p.pos||[0,0,0],p.rot||[0,0,0],[1,1,1]);
+    const off=verts.length;
+    for(const v of p.mesh.verts)verts.push(M.apply(m,v));
+    for(const f of p.mesh.faces)faces.push(f.map(i=>i+off));
+  }
+  return Mesh(verts,faces,false);
+}
+
+/* ---------- camera ---------- */
+function camPos(cam){
+  const t=cam.target, d=cam.dist, yp=cam.yaw, pp=cam.pitch;
+  return [
+    t[0]+d*Math.cos(pp)*Math.sin(yp),
+    t[1]+d*Math.sin(pp),
+    t[2]+d*Math.cos(pp)*Math.cos(yp)
+  ];
+}
+function camAxes(cam){
+  const eye=camPos(cam);
+  const fwd=V.norm(V.sub(cam.target,eye));
+  const right=V.norm(V.cross(fwd,[0,1,0]));
+  const up=V.cross(right,fwd);
+  return {eye,fwd,right,up};
+}
+function screenRay(cam,x,y,W,H){
+  const {eye,fwd,right,up}=camAxes(cam);
+  const t=Math.tan((cam.fov||42)*Math.PI/360);
+  const nx=(2*x/W-1)*t*(W/H), ny=(1-2*y/H)*t;
+  return {eye,dir:V.norm(V.add(V.add(V.mul(right,nx),V.mul(up,ny)),fwd))};
+}
+function rayPlaneY(cam,x,y,W,H,planeY){
+  const {eye,dir}=screenRay(cam,x,y,W,H);
+  if(Math.abs(dir[1])<1e-5)return null;
+  const t=(planeY-eye[1])/dir[1];
+  if(t<0)return null;
+  return V.add(eye,V.mul(dir,t));
+}
+
+/* ---------- renderer ---------- */
+const LIGHT=V.norm([-0.45,-1,-0.38]);
+
+function worldFaces(obj,model){
+  const mesh=obj.mesh, out=[];
+  const verts=mesh.verts.map(p=>M.apply(model,p));
+  for(const f of mesh.faces){
+    const w=f.map(i=>verts[i]);
+    const n=V.norm(V.cross(V.sub(w[1],w[0]),V.sub(w[2],w[0])));
+    let cx=0,cy=0,cz=0;
+    for(const p of w){cx+=p[0];cy+=p[1];cz+=p[2];}
+    const k=w.length;
+    out.push({w,n,centroid:[cx/k,cy/k,cz/k]});
+  }
+  return out;
+}
+
+function render(ctx,W,H,cam,scene){
+  if(W<4||H<4)return {vp:null,projPt:()=>null,eye:[0,0,0]};
+  const dpr=window.devicePixelRatio||1;
+  if(ctx.canvas.width!==Math.round(W*dpr)||ctx.canvas.height!==Math.round(H*dpr)){
+    ctx.canvas.width=Math.round(W*dpr); ctx.canvas.height=Math.round(H*dpr);
+  }
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+
+  /* sky-ground gradient background */
+  {
+    const g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,scene.bgTop||'#FFFFFF');
+    g.addColorStop(0.55,scene.bg||'#FAFAF9');
+    g.addColorStop(1,scene.bgBottom||'#F2F1EE');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    // vignette
+    const v=ctx.createRadialGradient(W*0.5,H*0.42,Math.min(W,H)*0.28,W*0.5,H*0.5,Math.max(W,H)*0.78);
+    v.addColorStop(0,'rgba(255,255,255,0)');
+    v.addColorStop(1,'rgba(28,25,23,0.05)');
+    ctx.fillStyle=v; ctx.fillRect(0,0,W,H);
+  }
+
+  const eye=camPos(cam);
+  const view=M.lookAt(eye,cam.target,[0,1,0]);
+  const proj=M.perspective((cam.fov||42)*Math.PI/180,W/H,0.12,400);
+  const vp=M.mul(proj,view);
+
+  function projPt(p){
+    const c=[vp[0]*p[0]+vp[4]*p[1]+vp[8]*p[2]+vp[12],
+             vp[1]*p[0]+vp[5]*p[1]+vp[9]*p[2]+vp[13],
+             vp[2]*p[0]+vp[6]*p[1]+vp[10]*p[2]+vp[14],
+             vp[3]*p[0]+vp[7]*p[1]+vp[11]*p[2]+vp[15]];
+    if(c[3]<=0.05)return null;
+    return [(c[0]/c[3]*0.5+0.5)*W, (0.5-c[1]/c[3]*0.5)*H, c[3]];
+  }
+
+  /* grid with distance fade */
+  if(scene.grid!==false){
+    const gs=scene.gridSize||12, gc=scene.gridCell||1;
+    for(let i=-gs;i<=gs;i+=gc){
+      const major=Math.abs(i%5)<1e-6;
+      const a=projPt([i,0,-gs]),b=projPt([i,0,gs]);
+      const c=projPt([-gs,0,i]),d=projPt([gs,0,i]);
+      // fade lines far from center
+      const fade=k=>Math.max(0.25,1-Math.abs(k)/gs*0.55);
+      if(a&&b){
+        const gr=ctx.createLinearGradient(a[0],a[1],b[0],b[1]);
+        const col=major?'182,179,175':'214,211,209';
+        gr.addColorStop(0,`rgba(${col},${0.28*fade(i)})`);
+        gr.addColorStop(0.5,`rgba(${col},${major?0.85:0.6})`);
+        gr.addColorStop(1,`rgba(${col},${0.28*fade(i)})`);
+        ctx.strokeStyle=gr; ctx.lineWidth=major?1.15:0.85;
+        ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+      }
+      if(c&&d){
+        const gr=ctx.createLinearGradient(c[0],c[1],d[0],d[1]);
+        const col=major?'182,179,175':'214,211,209';
+        gr.addColorStop(0,`rgba(${col},${0.28*fade(i)})`);
+        gr.addColorStop(0.5,`rgba(${col},${major?0.85:0.6})`);
+        gr.addColorStop(1,`rgba(${col},${0.28*fade(i)})`);
+        ctx.strokeStyle=gr; ctx.lineWidth=major?1.15:0.85;
+        ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(d[0],d[1]);ctx.stroke();
+      }
+    }
+  }
+
+  /* soft ground shadows (blurred convex hull) */
+  if(scene.shadows!==false){
+    ctx.save();
+    for(const obj of scene.objects){
+      if(obj.visible===false||obj.noShadow)continue;
+      const model=obj.mat||M.trs(obj.pos,obj.rot,obj.scale);
+      const pts=[];
+      for(const p of obj.mesh.verts){
+        const w=M.apply(model,p);
+        const yy=obj.shadowY||0;
+        const t=(w[1]-yy)/(-LIGHT[1]);
+        const s=[w[0]-LIGHT[0]*t, yy, w[2]-LIGHT[2]*t];
+        const q=projPt(s);
+        if(q)pts.push([q[0],q[1]]);
+      }
+      if(pts.length<3)continue;
+      const hull=convexHull(pts);
+      if(hull.length<3)continue;
+      // soft shadow: blurred fill
+      ctx.shadowColor='rgba(28,25,23,0.16)';
+      ctx.shadowBlur=Math.max(9,Math.min(22,cam.dist*0.16));
+      ctx.shadowOffsetX=2; ctx.shadowOffsetY=5;
+      ctx.fillStyle='rgba(28,25,23,0.055)';
+      ctx.beginPath();
+      ctx.moveTo(hull[0][0],hull[0][1]);
+      for(let i=1;i<hull.length;i++)ctx.lineTo(hull[i][0],hull[i][1]);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* faces — gradient shading */
+  const drawList=[];
+  for(const obj of scene.objects){
+    if(obj.visible===false)continue;
+    const model=obj.mat||M.trs(obj.pos,obj.rot,obj.scale);
+    const faces=worldFaces(obj,model);
+    for(const fc of faces){
+      const pts=[];
+      let ok=true, depth=0;
+      for(const p of fc.w){
+        const q=projPt(p);
+        if(!q){ok=false;break;}
+        pts.push(q); depth+=q[2];
+      }
+      if(!ok)continue;
+      depth/=pts.length;
+      if(obj.mesh.closed!==false){
+        let area=0;
+        for(let i=0;i<pts.length;i++){
+          const a=pts[i],b=pts[(i+1)%pts.length];
+          area+=a[0]*b[1]-b[0]*a[1];
+        }
+        if(area>=0)continue;
+      }
+      const wn=V.norm(M.applyDir(model,fc.n));
+      const lambert=Math.abs(V.dot(wn,LIGHT));
+      const bounce=Math.max(0,-wn[1]);   // faces looking down get ground bounce
+      const sky=Math.max(0,wn[1]);       // faces looking up get sky cool
+      drawList.push({
+        pts,depth,
+        base:obj.color||'#94A3B8',
+        light:lambert, warm:bounce*0.55-sky*0.5,
+        sel:obj.selected, glassy:obj.glassy
+      });
+    }
+  }
+  drawList.sort((a,b)=>b.depth-a.depth);
+  for(const f of drawList){
+    let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+    for(const p of f.pts){
+      if(p[0]<minX)minX=p[0]; if(p[0]>maxX)maxX=p[0];
+      if(p[1]<minY)minY=p[1]; if(p[1]>maxY)maxY=p[1];
+    }
+    const hi=0.98+f.light*0.38;   // lit side multiplier
+    const lo=0.74+f.light*0.32;   // shadow side multiplier (dark parts keep their form)
+    const g=ctx.createLinearGradient(minX,minY,maxX,maxY);
+    g.addColorStop(0,shade(f.base,Math.min(1.42,hi),f.warm));
+    g.addColorStop(1,shade(f.base,Math.max(0.55,lo),f.warm));
+    ctx.beginPath();
+    ctx.moveTo(f.pts[0][0],f.pts[0][1]);
+    for(let i=1;i<f.pts.length;i++)ctx.lineTo(f.pts[i][0],f.pts[i][1]);
+    ctx.closePath();
+    ctx.fillStyle=g;
+    ctx.fill();
+    if(f.glassy){
+      ctx.fillStyle='rgba(255,255,255,0.10)';ctx.fill();
+    }
+    ctx.strokeStyle=f.sel?'rgba(13,148,136,0.55)':'rgba(28,25,23,0.055)';
+    ctx.lineWidth=f.sel?1.25:0.55;
+    ctx.stroke();
+    // specular kiss on strongly lit faces
+    if(f.light>0.82){
+      ctx.fillStyle='rgba(255,255,255,0.12)';
+      ctx.fill();
+    }
+  }
+
+  /* axes gizmo */
+  if(scene.axes){
+    const o=projPt([0,0.02,0]), x=projPt([1.4,0.02,0]), y=projPt([0,1.4,0]), z=projPt([0,0.02,1.4]);
+    if(o&&x&&y&&z){
+      const seg=(p,c,label)=>{
+        ctx.strokeStyle=c;ctx.lineWidth=2.4;
+        ctx.beginPath();ctx.moveTo(o[0],o[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();
+        ctx.fillStyle=c;ctx.font='700 10px sans-serif';
+        ctx.fillText(label,p[0]+5,p[1]-5);
+      };
+      seg(x,'#EF4444','X'); seg(y,'#16A34A','Y'); seg(z,'#2563EB','Z');
+    }
+  }
+  return {vp,projPt,eye};
+}
+
+function convexHull(pts){
+  const p=pts.slice().sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+  const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const lower=[],upper=[];
+  for(const pt of p){
+    while(lower.length>=2&&cross(lower[lower.length-2],lower[lower.length-1],pt)<=0)lower.pop();
+    lower.push(pt);
+  }
+  for(let i=p.length-1;i>=0;i--){
+    const pt=p[i];
+    while(upper.length>=2&&cross(upper[upper.length-2],upper[upper.length-1],pt)<=0)upper.pop();
+    upper.push(pt);
+  }
+  return lower.slice(0,-1).concat(upper.slice(0,-1));
+}
+
+/* ---------- picking ---------- */
+function pick(scene,cam,x,y,W,H,projPt){
+  let best=null;
+  for(const obj of scene.objects){
+    if(obj.visible===false||obj.pickable===false)continue;
+    const model=obj.mat||M.trs(obj.pos,obj.rot,obj.scale);
+    let minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9,depth=0,cnt=0;
+    for(const p of obj.mesh.verts){
+      const q=projPt(M.apply(model,p));
+      if(!q)continue;
+      if(q[0]<minX)minX=q[0]; if(q[0]>maxX)maxX=q[0];
+      if(q[1]<minY)minY=q[1]; if(q[1]>maxY)maxY=q[1];
+      depth+=q[2];cnt++;
+    }
+    if(!cnt)continue;
+    depth/=cnt;
+    if(x>=minX-4&&x<=maxX+4&&y>=minY-4&&y<=maxY+4){
+      if(!best||depth<best.depth)best={obj,depth};
+    }
+  }
+  return best?best.obj:null;
+}
+
+/* ---------- orbit binding ---------- */
+function bindOrbit(canvas,cam,opts){
+  opts=opts||{};
+  let mode=null, lx=0, ly=0, moved=0;
+  let pinch=null;
+
+  canvas.addEventListener('contextmenu',e=>e.preventDefault());
+
+  canvas.addEventListener('pointerdown',e=>{
+    try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+    lx=e.clientX; ly=e.clientY; moved=0;
+    const r=canvas.getBoundingClientRect();
+    const x=e.clientX-r.left, y=e.clientY-r.top;
+    if(e.button===2||e.button===1){mode='pan';return;}
+    let obj=null;
+    if(opts.onPick)obj=opts.onPick(x,y);
+    if(obj&&opts.onDragStart){
+      const handled=opts.onDragStart(obj,x,y,e);
+      if(handled){mode='drag';return;}
+    }
+    if(obj){mode='maybeOrbit';opts.onSelect&&opts.onSelect(obj);}
+    else{mode='orbit';opts.onSelect&&opts.onSelect(null);}
+  });
+  canvas.addEventListener('pointermove',e=>{
+    const r=canvas.getBoundingClientRect();
+    const x=e.clientX-r.left, y=e.clientY-r.top;
+    if(!mode){
+      if(opts.onHover)opts.onHover(x,y);
+      return;
+    }
+    const dx=e.clientX-lx, dy=e.clientY-ly;
+    lx=e.clientX; ly=e.clientY;
+    moved+=Math.abs(dx)+Math.abs(dy);
+    if(mode==='orbit'||mode==='maybeOrbit'){
+      if(mode==='maybeOrbit'&&moved<4)return;
+      mode='orbit';
+      cam.yaw-=dx*0.0072;
+      cam.pitch=Math.max(-0.06,Math.min(1.45,cam.pitch+dy*0.0062));
+    }else if(mode==='pan'){
+      const {right,up}=camAxes(cam);
+      const k=cam.dist*0.0016;
+      cam.target=V.add(cam.target,V.add(V.mul(right,-dx*k),V.mul(up,dy*k)));
+    }else if(mode==='drag'&&opts.onDragMove){
+      opts.onDragMove(x,y,e);
+    }
+    opts.onChange&&opts.onChange();
+  });
+  const up=e=>{
+    if(mode==='drag'&&opts.onDragEnd)opts.onDragEnd();
+    if(mode==='maybeOrbit'&&moved<4&&opts.onTap)opts.onTap(lx,ly);
+    mode=null;
+  };
+  canvas.addEventListener('pointerup',up);
+  canvas.addEventListener('pointercancel',up);
+
+  canvas.addEventListener('wheel',e=>{
+    e.preventDefault();
+    if(mode)return; // never zoom while dragging/orbiting — kills accidental trackpad zoom
+    const r=canvas.getBoundingClientRect();
+    const x=e.clientX-r.left, y=e.clientY-r.top;
+    const {eye,fwd}=camAxes(cam);
+    const oldDist=cam.dist;
+    const newDist=Math.max(opts.minDist||18,Math.min(240,oldDist*Math.exp(e.deltaY*0.00085)));
+    // cursor-anchored zoom: keep the point under the cursor stable
+    const {dir}=screenRay(cam,x,y,r.width,r.height);
+    const depth=V.dot(V.sub(cam.target,eye),fwd);
+    const t=depth/Math.max(1e-6,V.dot(dir,fwd));
+    if(t>0){
+      const P=V.add(eye,V.mul(dir,t));
+      cam.target=V.add(P,V.mul(V.sub(cam.target,P),newDist/oldDist));
+    }
+    cam.dist=newDist;
+    opts.onChange&&opts.onChange();
+  },{passive:false});
+
+  const touches=new Map();
+  canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')touches.set(e.pointerId,e);});
+  canvas.addEventListener('pointermove',e=>{
+    if(e.pointerType!=='touch')return;
+    if(touches.has(e.pointerId))touches.set(e.pointerId,e);
+    if(touches.size===2){
+      const [a,b]=[...touches.values()];
+      const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);
+      if(pinch)cam.dist=Math.max(8,Math.min(220,cam.dist*(pinch/d)));
+      pinch=d;
+      mode=null;
+    }
+  });
+  const tclear=e=>{if(e.pointerType==='touch'){touches.delete(e.pointerId);if(touches.size<2)pinch=null;}};
+  canvas.addEventListener('pointerup',tclear);
+  canvas.addEventListener('pointercancel',tclear);
+
+  return {
+    frame(scene,W,H){
+      if(!scene.objects.length){cam.target=[0,2,0];cam.dist=30;return;}
+      let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+      for(const o of scene.objects){
+        for(let i=0;i<3;i++){
+          mn[i]=Math.min(mn[i],o.pos[i]-3);mx[i]=Math.max(mx[i],o.pos[i]+3);
+        }
+      }
+      cam.target=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2];
+      const size=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]);
+      cam.dist=Math.max(14,size*2.1);
+    }
+  };
+}
+
+/* ---------- sound (WebAudio, lazy) ---------- */
+let actx=null, muted=false;
+function ac(){
+  if(!actx){
+    try{actx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return null;}
+  }
+  if(actx.state==='suspended')actx.resume().catch(()=>{});
+  return actx;
+}
+function tone(freq,dur,type,gain,slideTo){
+  if(muted)return;
+  const a=ac(); if(!a)return;
+  const o=a.createOscillator(), g=a.createGain();
+  o.type=type||'sine'; o.frequency.value=freq;
+  if(slideTo)o.frequency.exponentialRampToValueAtTime(Math.max(30,slideTo),a.currentTime+dur);
+  g.gain.value=0;
+  g.gain.linearRampToValueAtTime(gain||0.05,a.currentTime+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001,a.currentTime+dur);
+  o.connect(g);g.connect(a.destination);
+  o.start();o.stop(a.currentTime+dur+0.03);
+}
+const sfx={
+  get muted(){return muted;},
+  set muted(v){muted=v;},
+  click(){tone(880,0.05,'triangle',0.038);},
+  add(){tone(520,0.07,'triangle',0.045,760);},
+  del(){tone(300,0.08,'triangle',0.04,180);},
+  grip(){tone(220,0.12,'square',0.03,420);},
+  drop(){tone(420,0.12,'triangle',0.035,210);},
+  hit(){tone(130,0.14,'sawtooth',0.045,70);},
+  run(){tone(440,0.09,'triangle',0.04,660);},
+  done(){tone(523,0.11,'triangle',0.05);setTimeout(()=>tone(659,0.11,'triangle',0.05),95);setTimeout(()=>tone(784,0.16,'triangle',0.05),190);},
+  tick(){tone(1200,0.028,'sine',0.02);}
+};
+
+/* ---------- rAF render loop (dirty-flag) ---------- */
+function loop(fn){
+  let raf=null;
+  function tick(){
+    fn();
+    raf=requestAnimationFrame(tick);
+  }
+  raf=requestAnimationFrame(tick);
+  return ()=>cancelAnimationFrame(raf);
+}
+
+global.E={V,M,
+  mesh:{box,cylinder,cone,sphere,torus,merge,Mesh},
+  color:{hexRgb,rgbHex,shade},
+  cam:{camPos,camAxes,screenRay,rayPlaneY},
+  render,pick,bindOrbit,convexHull,sfx,loop};
+})(window);
+
+</script>
+<script>
+/* Constructa — robot builder */
+(function(){
+"use strict";
+/* safe storage (sandboxed iframes may block localStorage) */
+const _mem={};
+const store={
+  get:k=>{try{return store.get(k)}catch(e){return _mem[k]!==undefined?_mem[k]:null}},
+  set:(k,v)=>{try{store.set(k,v)}catch(e){_mem[k]=v}}
+};
+const $=id=>document.getElementById(id);
+const canvas=$('canvas'), viewport=$('viewport');
+const cam={yaw:0.72,pitch:0.52,dist:72,target:[0,5,0],fov:42};
+const scene={objects:[],grid:true,gridSize:60,gridCell:5,axes:false,bg:'#FAFAF9'};
+
+/* ---------- toast ---------- */
+function toast(msg,kind){
+  const w=$('toasts'), t=document.createElement('div');
+  t.className='toast '+(kind||'ok'); t.textContent=msg;
+  w.appendChild(t); setTimeout(()=>t.remove(),2600);
+}
+
+/* ---------- parts library ---------- */
+const COLORS={
+  teal:'#0D9488', slate:'#57534E', amber:'#D97706', sky:'#0284C7',
+  rose:'#E11D48', violet:'#7C3AED', green:'#16A34A', ink:'#292524',
+  silver:'#A8A29E', white:'#F5F5F4'
+};
+const SWATCH_LIST=['#0D9488','#292524','#57534E','#A8A29E','#D97706','#E11D48','#0284C7','#16A34A','#7C3AED','#F5F5F4'];
+
+function partBox(w,h,d,color,name){return {mesh:E.mesh.box(w,h,d),size:[w,h,d],color,name};}
+function partCyl(r,h,color,name,rt){return {mesh:E.mesh.cylinder(r,h,20,rt),size:[r*2,h,r*2],color,name};}
+
+const LIB={
+  basic:[
+    {id:'box', name:'বক্স · Box', make:()=>partBox(10,10,10,COLORS.slate,'বক্স')},
+    {id:'plate', name:'প্লেট · Plate', make:()=>partBox(18,1.6,18,COLORS.silver,'প্লেট')},
+    {id:'beam', name:'বিম · Beam', make:()=>partBox(22,3,3,COLORS.amber,'বিম')},
+    {id:'cyl', name:'সিলিন্ডার', make:()=>partCyl(3.5,10,COLORS.teal,'সিলিন্ডার')},
+    {id:'sphere', name:'গোলক · Sphere', make:()=>({mesh:E.mesh.sphere(4.5,16,11),size:[9,9,9],color:COLORS.sky,name:'গোলক'})},
+    {id:'cone', name:'কোন · Cone', make:()=>({mesh:E.mesh.cone(4,8,16),size:[8,8,8],color:COLORS.rose,name:'কোন'})},
+  ],
+  mech:[
+    {id:'wheel', name:'চাকা · Wheel', make:()=>({mesh:E.mesh.cylinder(4.5,2.6,22),size:[9,2.6,9],color:COLORS.ink,name:'চাকা',rotHint:[0,0,Math.PI/2]})},
+    {id:'gear', name:'গিয়ার · Gear', make:()=>{
+      const teeth=[];
+      for(let i=0;i<9;i++){
+        const a=i/9*Math.PI*2;
+        teeth.push({mesh:E.mesh.box(1.6,2.2,1.6),pos:[Math.cos(a)*3.9,0,Math.sin(a)*3.9],rot:[0,-a,0]});
+      }
+      return {mesh:E.mesh.merge([{mesh:E.mesh.cylinder(3.2,2,20)},...teeth]),size:[8.6,2.2,8.6],color:'#B45309',name:'গিয়ার',rotHint:[0,0,Math.PI/2]};
+    }},
+    {id:'motor', name:'মোটর · Motor', make:()=>partBox(4,5,5,COLORS.violet,'মোটর')},
+    {id:'axle', name:'অ্যাক্সেল · Axle', make:()=>partCyl(0.9,12,COLORS.silver,'অ্যাক্সেল')},
+    {id:'bracket', name:'L-ব্র্যাকেট', make:()=>({mesh:E.mesh.merge([{mesh:E.mesh.box(3,7,2)},{mesh:E.mesh.box(3,2,8),pos:[0,-2.5,3]}]),size:[3,7,8],color:COLORS.slate,name:'L-ব্র্যাকেট'})},
+    {id:'ubracket', name:'U-ব্র্যাকেট', make:()=>({mesh:E.mesh.merge([{mesh:E.mesh.box(2,6,8)},{mesh:E.mesh.box(4,2,8),pos:[1,-2,0]},{mesh:E.mesh.box(2,6,2),pos:[2,0,3]},{mesh:E.mesh.box(2,6,2),pos:[2,0,-3]}]),size:[4,6,8],color:'#57534E',name:'U-ব্র্যাকেট'})},
+    {id:'track', name:'ট্র্যাক · Track', make:()=>({mesh:E.mesh.torus(3.2,1.1,18,8),size:[8.6,2.2,8.6],color:'#292524',name:'ট্র্যাক',rotHint:[0,0,0]})},
+    {id:'caster', name:'কাস্টার', make:()=>({mesh:E.mesh.sphere(2.6,12,9),size:[5.2,5.2,5.2],color:COLORS.ink,name:'কাস্টার'})},
+    {id:'motorbox', name:'গিয়ারবক্স', make:()=>partBox(7,7,10,COLORS.green,'গিয়ারবক্স')},
+    {id:'sensor', name:'সেন্সর · Sensor', make:()=>partBox(3,3,2,COLORS.amber,'সেন্সর')},
+    {id:'camera', name:'ক্যামেরা', make:()=>({mesh:E.mesh.merge([{mesh:E.mesh.box(3,2.6,2.2)},{mesh:E.mesh.cylinder(0.9,0.8,12),pos:[0,0,1.4],rot:[Math.PI/2,0,0]}]),size:[3,2.6,3],color:'#0284C7',name:'ক্যামেরা'})},
+    {id:'antenna', name:'অ্যান্টেনা', make:()=>({mesh:E.mesh.merge([{mesh:E.mesh.cylinder(0.35,7,10)},{mesh:E.mesh.sphere(1,10,8),pos:[0,4,0]}]),size:[2,8,2],color:'#E11D48',name:'অ্যান্টেনা'})},
+    {id:'prop', name:'প্রপেলার', make:()=>{
+      const blades=[];
+      for(let i=0;i<3;i++){
+        const a=i/3*Math.PI*2;
+        blades.push({mesh:E.mesh.box(7,0.5,1.6),pos:[Math.cos(a)*3,0,Math.sin(a)*3],rot:[0,-a,0.18]});
+      }
+      return {mesh:E.mesh.merge([{mesh:E.mesh.cylinder(1,1.6,12)},...blades]),size:[14,1.6,14],color:'#0D9488',name:'প্রপেলার'};
+    }},
+    {id:'gripper', name:'গ্রিপার', make:()=>partBox(2,6,2,COLORS.teal,'গ্রিপার')},
+  ],
+  starter:[
+    {id:'st-diffbot', name:'ডিফ-ড্রাইভ রোবোট', make:null},
+    {id:'st-arm', name:'রোবোট আর্ম', make:null},
+    {id:'st-rover', name:'রোভার', make:null},
+    {id:'st-car', name:'সিম্পল গাড়ি', make:null},
+  ]
+};
+
+/* ---------- object factory ---------- */
+let idc=1;
+function addObject(part,at){
+  const rot=(part.rotHint||[0,0,0]).slice();
+  const obj={
+    id:'o'+(idc++), name:part.name||'পার্ট',
+    mesh:part.mesh, size:(part.size||[10,10,10]).slice(),
+    color:part.color||COLORS.slate,
+    pos:at||[0, part.size? part.size[1]/2 : 5, 0],
+    rot, scale:[1,1,1], visible:true, kind:part.kind||''
+  };
+  scene.objects.push(obj);
+  return obj;
+}
+function placeOnGround(obj){obj.pos[1]=Math.max(obj.pos[1],obj.size[1]*obj.scale[1]/2);}
+
+/* ---------- starter builders ---------- */
+function buildDiffbot(){
+  const objs=[];
+  const chassis=addObject(partBox(22,4,16,'#292524','চেসিস'),[0,5,0]); objs.push(chassis);
+  const w1=addObject({mesh:E.mesh.cylinder(4.5,2.8,20),size:[9,2.8,9],color:'#292524',name:'বাম চাকা',rotHint:[0,0,Math.PI/2]},[-10,4.5,-10]); w1.rot=[0,0,Math.PI/2]; objs.push(w1);
+  const w2=addObject({mesh:E.mesh.cylinder(4.5,2.8,20),size:[9,2.8,9],color:'#292524',name:'ডান চাকা',rotHint:[0,0,Math.PI/2]},[-10,4.5,10]); w2.rot=[0,0,Math.PI/2]; objs.push(w2);
+  const m1=addObject(partBox(4,5,5,'#7C3AED','মোটর (বাম)'),[-10,9,-8]); objs.push(m1);
+  const m2=addObject(partBox(4,5,5,'#7C3AED','মোটর (ডান)'),[-10,9,8]); objs.push(m2);
+  const cast=addObject({mesh:E.mesh.sphere(2.8,12,9),size:[5.6,5.6,5.6],color:'#292524',name:'কাস্টার'},[9,2.8,0]); objs.push(cast);
+  const sens=addObject(partBox(3,3,8,'#D97706','আল্ট্রাসনিক সেন্সর'),[12.5,7,0]); objs.push(sens);
+  return objs;
+}
+function buildArm(){
+  const objs=[];
+  objs.push(addObject(partCyl(7,2.5,'#57534E','বেস'),[0,1.25,0]));
+  objs.push(addObject(partCyl(3,6,'#0D9488','বেস মোটর'),[0,5,0]));
+  objs.push(addObject(partBox(4,16,4,'#0F766E','আপার আর্ম'),[0,15,0]));
+  objs.push(addObject(partCyl(2.6,5,'#57534E','এলবো'),[0,23,0]));
+  const fa=addObject(partBox(3.4,13,3.4,'#14B8A6','ফোরআর্ম'),[0,29,0]); objs.push(fa);
+  objs.push(addObject(partBox(2,5,2,'#0D9488','গ্রিপার L'),[0,37,2]));
+  objs.push(addObject(partBox(2,5,2,'#0D9488','গ্রিপার R'),[0,37,-2]));
+  return objs;
+}
+function buildRover(){
+  const objs=[];
+  objs.push(addObject(partBox(26,4,15,'#475569','চেসিস'),[0,7,0]));
+  for(const [x,z,n] of [[-10,-9,'W1'],[-10,9,'W2'],[10,-9,'W3'],[10,9,'W4']]){
+    const w=addObject({mesh:E.mesh.cylinder(4,2.6,18),size:[8,2.6,8],color:'#292524',name:'চাকা '+n},[x,4,z]);
+    w.rot=[0,0,Math.PI/2]; objs.push(w);
+  }
+  objs.push(addObject(partBox(8,6,8,'#0284C7','মাস্ট'),[0,13,0]));
+  objs.push(addObject(partBox(3,3,3,'#D97706','ক্যামেরা'),[0,18,0]));
+  return objs;
+}
+function buildCar(){
+  const objs=[];
+  objs.push(addObject(partBox(24,4,12,'#E11D48','বডি'),[0,5,0]));
+  objs.push(addObject(partBox(11,4,10,'#FCA5A5','ছাদ'),[-2,9,0]));
+  for(const [x,z] of [[-8,-7.5],[-8,7.5],[8,-7.5],[8,7.5]]){
+    const w=addObject({mesh:E.mesh.cylinder(3.4,2.2,18),size:[6.8,2.2,6.8],color:'#292524',name:'চাকা'},[x,3.4,z]);
+    w.rot=[0,0,Math.PI/2]; objs.push(w);
+  }
+  return objs;
+}
+const STARTERS={'st-diffbot':buildDiffbot,'st-arm':buildArm,'st-rover':buildRover,'st-car':buildCar};
+
+/* ---------- undo/redo ---------- */
+const history={stack:[],idx:-1,max:60};
+function snapshot(){
+  return JSON.stringify(scene.objects.map(o=>({
+    id:o.id,name:o.name,kind:o.kind,color:o.color,pos:o.pos,rot:o.rot,scale:o.scale,size:o.size,visible:o.visible,
+    customMesh:o.customMesh||null
+  })));
+}
+function pushHistory(){
+  const s=snapshot();
+  if(history.stack[history.idx]===s)return;
+  history.stack=history.stack.slice(0,history.idx+1);
+  history.stack.push(s);
+  if(history.stack.length>history.max)history.stack.shift();
+  history.idx=history.stack.length-1;
+  updateUndoBtns();
+}
+function restore(s){
+  const data=JSON.parse(s);
+  scene.objects=data.map(d=>{
+    let mesh;
+    if(d.customMesh){mesh=stlCache[d.customMesh]||E.mesh.box(10,10,10);}
+    else{
+      const sizes=d.size||[10,10,10];
+      if(d.kind==='cyl')mesh=E.mesh.cylinder(sizes[0]/2,sizes[1],20);
+      else if(d.kind==='sphere')mesh=E.mesh.sphere(sizes[0]/2,14,10);
+      else if(d.kind==='cone')mesh=E.mesh.cone(sizes[0]/2,sizes[1],16);
+      else mesh=E.mesh.box(sizes[0],sizes[1],sizes[2]);
+    }
+    return Object.assign({},d,{mesh});
+  });
+  sel=null; syncProps(); renderSceneTree();
+}
+function updateUndoBtns(){
+  $('btnUndo').disabled=history.idx<=0;
+  $('btnRedo').disabled=history.idx>=history.stack.length-1;
+}
+function undo(){if(history.idx>0){history.idx--;restore(history.stack[history.idx]);updateUndoBtns();toast('আন্ডু');}}
+function redo(){if(history.idx<history.stack.length-1){history.idx++;restore(history.stack[history.idx]);updateUndoBtns();toast('রিডু');}}
+
+/* mesh kind detection for restore */
+function kindOf(obj){
+  if(obj.mesh&&obj.mesh.closed===false)return 'composite';
+  const v=obj.mesh.verts;
+  if(obj.name.includes('গোলক')||obj.name.includes('কাস্টার')||obj.name.includes('স্ফিয়ার'))return 'sphere';
+  if(obj.name.includes('ট্র্যাক'))return 'torus';
+  if(obj.name.includes('সিলিন্ডার')||obj.name.includes('চাকা')||obj.name.includes('অ্যাক্সেল')||obj.name.includes('বেস')||obj.name.includes('এলবো')||obj.name.includes('কোন')||obj.name.includes('গিয়ার'))return 'cyl';
+  return 'box';
+}
+
+/* ---------- selection & props ---------- */
+let sel=null, snapOn=true;
+const stlCache={};
+
+function select(obj){
+  if(sel)sel.selected=false;
+  sel=obj;
+  if(sel){sel.selected=true; $('selName').textContent=sel.name;}
+  else $('selName').textContent='কোনো অবজেক্ট নির্বাচিত নেই';
+  syncProps(); renderSceneTree();
+}
+function syncProps(){
+  $('propsEmpty').style.display=sel?'none':'';
+  $('props').style.display=sel?'':'none';
+  if(!sel)return;
+  $('pX').value=sel.pos[0].toFixed(1); $('pY').value=sel.pos[1].toFixed(1); $('pZ').value=sel.pos[2].toFixed(1);
+  $('rX').value=Math.round(sel.rot[0]*180/Math.PI); $('rY').value=Math.round(sel.rot[1]*180/Math.PI); $('rZ').value=Math.round(sel.rot[2]*180/Math.PI);
+  $('sX').value=sel.size[0].toFixed(1); $('sY').value=sel.size[1].toFixed(1); $('sZ').value=sel.size[2].toFixed(1);
+  const sw=$('swatches'); sw.innerHTML='';
+  for(const c of SWATCH_LIST){
+    const d=document.createElement('div');
+    d.className='swatch'+(c.toLowerCase()===sel.color.toLowerCase()?' on':'');
+    d.style.background=c;
+    d.onclick=()=>{sel.color=c;syncProps();pushHistory();};
+    sw.appendChild(d);
+  }
+}
+function renderSceneTree(){
+  const t=$('sceneTree'); t.innerHTML='';
+  if(!scene.objects.length){t.innerHTML='<div class="empty" style="padding:12px">দৃশ্য খালি</div>';return;}
+  for(const o of scene.objects.slice().reverse()){
+    const row=document.createElement('div');
+    row.className='mission'+(o===sel?' on':'');
+    row.innerHTML=`<h4><span>${o.visible?'◉':'⊘'} ${o.name}</span></h4>`;
+    row.onclick=()=>select(o);
+    t.appendChild(row);
+  }
+}
+
+/* ---------- floating selection toolbar ---------- */
+let selToolbar=null;
+function buildSelToolbar(){
+  selToolbar=document.createElement('div');
+  selToolbar.className='seltools';
+  selToolbar.innerHTML=`
+    <button data-t="rotL" title="বাঁয়ে ১৫°">⟲</button>
+    <button data-t="rotR" title="ডানে ১৫°">⟳</button>
+    <div class="sep"></div>
+    <button data-t="up" title="উপরে">⬆</button>
+    <button data-t="down" title="নিচে">⬇</button>
+    <div class="sep"></div>
+    <button data-t="dup" title="ডুপ্লিকেট">⧉</button>
+    <button data-t="hide" title="লুকাও">👁</button>
+    <button class="del" data-t="del" title="ডিলিট">✕</button>`;
+  selToolbar.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b||!sel)return;
+    const t=b.dataset.t;
+    if(t==='rotL')sel.rot[1]-=Math.PI/12;
+    if(t==='rotR')sel.rot[1]+=Math.PI/12;
+    if(t==='up')sel.pos[1]+=2.5;
+    if(t==='down')sel.pos[1]=Math.max(sel.size[1]/2,sel.pos[1]-2.5);
+    if(t==='dup')$('btnDup').click();
+    if(t==='hide'){sel.visible=false;select(null);}
+    if(t==='del')$('btnDel').click();
+    if(t!=='del'&&t!=='hide'){syncProps();pushHistory();E.sfx.click();}
+  });
+  viewport.appendChild(selToolbar);
+}
+function positionSelToolbar(){
+  if(!selToolbar)return;
+  if(!sel){selToolbar.style.display='none';return;}
+  if(!renderInfo||!renderInfo.projPt){selToolbar.style.display='none';return;}
+  const top=[sel.pos[0],sel.pos[1]+sel.size[1]*0.75+3,sel.pos[2]];
+  const q=renderInfo.projPt(top);
+  if(!q){selToolbar.style.display='none';return;}
+  selToolbar.style.display='flex';
+  const vw=viewport.clientWidth;
+  const x=Math.max(120,Math.min(vw-120,q[0]));
+  selToolbar.style.left=x+'px';
+  selToolbar.style.top=Math.max(60,q[1])+'px';
+}
+buildSelToolbar();
+
+/* prop inputs */
+function bindNum(id,fn){
+  $(id).addEventListener('input',()=>{
+    if(!sel)return;
+    fn(parseFloat($(id).value)||0);
+    render();
+  });
+  $(id).addEventListener('change',pushHistory);
+}
+bindNum('pX',v=>sel.pos[0]=snapOn?Math.round(v/2.5)*2.5:v);
+bindNum('pY',v=>sel.pos[1]=v);
+bindNum('pZ',v=>sel.pos[2]=snapOn?Math.round(v/2.5)*2.5:v);
+bindNum('rX',v=>sel.rot[0]=v*Math.PI/180);
+bindNum('rY',v=>sel.rot[1]=v*Math.PI/180);
+bindNum('rZ',v=>sel.rot[2]=v*Math.PI/180);
+bindNum('sX',v=>{sel.size[0]=Math.max(0.2,v);resizeMesh(sel);});
+bindNum('sY',v=>{sel.size[1]=Math.max(0.2,v);resizeMesh(sel);});
+bindNum('sZ',v=>{sel.size[2]=Math.max(0.2,v);resizeMesh(sel);});
+
+function resizeMesh(o){
+  const k=kindOf(o);
+  if(k==='composite'){
+    const base=stlBase['base_'+o.id]||(stlBase['base_'+o.id]=o.size.slice());
+    o.scale=[o.size[0]/base[0],o.size[1]/base[1],o.size[2]/base[2]];
+    return;
+  }
+  if(k==='sphere')o.mesh=E.mesh.sphere(o.size[0]/2,14,10);
+  else if(k==='torus')o.mesh=E.mesh.torus(Math.max(1,o.size[0]/2-1.1),1.1,18,8);
+  else if(k==='cyl')o.mesh=E.mesh.cylinder(o.size[0]/2,o.size[1],20);
+  else if(o.customMesh){/* stl: scale via scale factor */
+    const base=stlBase[o.customMesh]||[10,10,10];
+    o.scale=[o.size[0]/base[0],o.size[1]/base[1],o.size[2]/base[2]];
+    return;
+  }
+  else o.mesh=E.mesh.box(o.size[0],o.size[1],o.size[2]);
+}
+const stlBase={};
+
+$('btnDup').onclick=()=>{
+  if(!sel)return;
+  const c=JSON.parse(JSON.stringify({n:sel.name,k:sel.kind}));
+  const part={mesh:sel.mesh,size:sel.size.slice(),color:sel.color,name:sel.name+' কপি',kind:sel.kind};
+  const o=addObject(part,[sel.pos[0]+6,sel.pos[1],sel.pos[2]+6]);
+  o.rot=sel.rot.slice(); o.scale=sel.scale.slice(); o.customMesh=sel.customMesh;
+  select(o); pushHistory(); toast('ডুপ্লিকেট হয়েছে');
+};
+$('btnDel').onclick=()=>{
+  if(!sel)return;
+  scene.objects=scene.objects.filter(o=>o!==sel);
+  select(null); pushHistory(); toast('ডিলিট হয়েছে');
+};
+
+/* ---------- palette render ---------- */
+function partThumbSVG(id){
+  const s='width="34" height="26" viewBox="0 0 34 26"';
+  switch(id){
+    case 'box': return `<svg ${s}><rect x="7" y="5" width="20" height="16" rx="3" fill="#57534E"/></svg>`;
+    case 'plate': return `<svg ${s}><rect x="4" y="10" width="26" height="7" rx="2.5" fill="#A8A29E"/></svg>`;
+    case 'beam': return `<svg ${s}><rect x="3" y="10" width="28" height="6" rx="3" fill="#D97706"/></svg>`;
+    case 'cyl': return `<svg ${s}><rect x="11" y="4" width="12" height="18" rx="6" fill="#0D9488"/></svg>`;
+    case 'sphere': return `<svg ${s}><circle cx="17" cy="13" r="9" fill="#0284C7"/></svg>`;
+    case 'cone': return `<svg ${s}><path d="M17 4 L26 22 L8 22 Z" fill="#E11D48"/></svg>`;
+    case 'wheel': return `<svg ${s}><circle cx="17" cy="13" r="9" fill="#292524"/><circle cx="17" cy="13" r="3.5" fill="#A8A29E"/></svg>`;
+    case 'motor': return `<svg ${s}><rect x="10" y="5" width="14" height="16" rx="3" fill="#7C3AED"/><rect x="24" y="10" width="5" height="6" rx="1" fill="#57534E"/></svg>`;
+    case 'axle': return `<svg ${s}><rect x="3" y="11" width="28" height="4" rx="2" fill="#A8A29E"/></svg>`;
+    case 'bracket': return `<svg ${s}><path d="M8 4 h6 v12 h12 v6 h-18 z" fill="#57534E"/></svg>`;
+    case 'caster': return `<svg ${s}><circle cx="17" cy="15" r="7" fill="#292524"/><rect x="12" y="3" width="10" height="6" rx="2" fill="#78716C"/></svg>`;
+    case 'motorbox': return `<svg ${s}><rect x="8" y="5" width="18" height="16" rx="3" fill="#16A34A"/><circle cx="17" cy="13" r="4" fill="#F5F5F4"/></svg>`;
+    case 'sensor': return `<svg ${s}><rect x="9" y="7" width="16" height="12" rx="3" fill="#D97706"/><circle cx="17" cy="13" r="3" fill="#FEF3C7"/></svg>`;
+    case 'gripper': return `<svg ${s}><rect x="8" y="4" width="5" height="18" rx="2" fill="#0D9488"/><rect x="21" y="4" width="5" height="18" rx="2" fill="#0D9488"/><rect x="13" y="2" width="8" height="5" rx="2" fill="#14B8A6"/></svg>`;
+    case 'st-diffbot': return `<svg ${s}><rect x="8" y="8" width="18" height="9" rx="2" fill="#292524"/><circle cx="11" cy="19" r="4" fill="#57534E"/><circle cx="23" cy="19" r="4" fill="#57534E"/><rect x="24" y="4" width="4" height="6" rx="1" fill="#D97706"/></svg>`;
+    case 'st-arm': return `<svg ${s}><rect x="12" y="18" width="10" height="5" rx="2" fill="#57534E"/><rect x="15" y="8" width="4" height="12" rx="2" fill="#0D9488"/><rect x="15" y="3" width="10" height="4" rx="2" fill="#14B8A6"/></svg>`;
+    case 'st-rover': return `<svg ${s}><rect x="6" y="8" width="22" height="8" rx="2" fill="#475569"/><circle cx="10" cy="19" r="3.5" fill="#292524"/><circle cx="24" cy="19" r="3.5" fill="#292524"/><rect x="15" y="3" width="5" height="6" rx="1" fill="#0284C7"/></svg>`;
+    case 'st-car': return `<svg ${s}><path d="M5 15 q2-6 7-6 h10 q5 0 7 6 v3 h-24 z" fill="#E11D48"/><circle cx="11" cy="19" r="3" fill="#292524"/><circle cx="23" cy="19" r="3" fill="#292524"/></svg>`;
+    default: return `<svg ${s}><rect x="8" y="6" width="18" height="14" rx="3" fill="#78716C"/></svg>`;
+  }
+}
+/* palette drag-to-canvas */
+function placePartAt(it,wx,wz){
+  const o=addObject(it.make(),[wx||0,0,wz||0]);
+  placeOnGround(o);
+  if(snapOn){o.pos[0]=Math.round(o.pos[0]/2.5)*2.5;o.pos[2]=Math.round(o.pos[2]/2.5)*2.5;}
+  select(o); pushHistory(); E.sfx.add();
+  toast(o.name+' যোগ হয়েছে');
+}
+let palDrag=null;
+function palMove(e){
+  if(!palDrag)return;
+  const moved=Math.hypot(e.clientX-palDrag.sx,e.clientY-palDrag.sy);
+  if(!palDrag.ghost&&moved>6){
+    palDrag.ghost=document.createElement('div');
+    palDrag.ghost.className='block ghost b-util';
+    palDrag.ghost.innerHTML=`<span>${palDrag.it.name}</span>`;
+    document.body.appendChild(palDrag.ghost);
+  }
+  if(palDrag.ghost){
+    palDrag.ghost.style.left=(e.clientX-30)+'px';
+    palDrag.ghost.style.top=(e.clientY-18)+'px';
+  }
+}
+function palUp(e){
+  window.removeEventListener('pointermove',palMove);
+  const pd=palDrag; palDrag=null;
+  if(!pd)return;
+  if(pd.ghost){
+    pd.ghost.remove();
+    const r=canvas.getBoundingClientRect();
+    if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom){
+      const p=E.cam.rayPlaneY(cam,e.clientX-r.left,e.clientY-r.top,r.width,r.height,0);
+      placePartAt(pd.it,p?p[0]:0,p?p[2]:0);
+    }else{
+      toast('দৃশ্যের উপরে ছাড়ুন','err');
+    }
+    return;
+  }
+  placePartAt(pd.it,0,0); // simple click → view center
+}
+
+function renderPalette(){
+  for(const [gid,items] of [['grpBasic',LIB.basic],['grpMech',LIB.mech],['grpStarter',LIB.starter]]){
+    const g=$(gid); g.innerHTML='';
+    for(const it of items){
+      const d=document.createElement('div');
+      d.className='part-card';
+      d.innerHTML=`<div class="part-thumb">${partThumbSVG(it.id)}</div><div class="part-name">${it.name}</div>`;
+      if(it.make){
+        d.addEventListener('pointerdown',e=>{
+          e.preventDefault();
+          palDrag={it,sx:e.clientX,sy:e.clientY,ghost:null};
+          window.addEventListener('pointermove',palMove);
+          window.addEventListener('pointerup',palUp,{once:true});
+        });
+      }else{
+        d.onclick=()=>{
+          if(scene.objects.length && !confirm('দৃশ্য বদলে স্টার্টার প্রজেক্ট লোড করব?'))return;
+          scene.objects=[]; sel=null;
+          STARTERS[it.id]();
+          select(scene.objects[0]||null);
+          pushHistory(); frameAll();
+          E.sfx.run();
+          toast(it.name+' লোড হয়েছে');
+        };
+      }
+      g.appendChild(d);
+    }
+  }
+}
+
+/* my parts: saved snapshots */
+function renderMine(){
+  const g=$('grpMine'); g.innerHTML='';
+  const mine=JSON.parse(store.get('constructa_parts')||'[]');
+  if(!mine.length){g.innerHTML='<div class="empty" style="grid-column:1/-1;padding:10px">এখনো কিছু সেভ করা নেই</div>';return;}
+  mine.forEach((p,i)=>{
+    const d=document.createElement('div');
+    d.className='part-card';
+    d.innerHTML=`<div class="part-thumb">${partThumbSVG(p.thumb||'box')}</div><div class="part-name">${p.name}</div>`;
+    d.onclick=()=>{
+      for(const od of p.objs){
+        const part={mesh:E.mesh.box(od.size[0],od.size[1],od.size[2]),size:od.size,color:od.color,name:od.name};
+        const o=addObject(part,od.pos.slice());
+        o.rot=od.rot.slice();
+        o.kind=od.kind||'box';
+        resizeMesh(o);
+      }
+      pushHistory(); toast(p.name+' যোগ হয়েছে');
+    };
+    const del=document.createElement('button');
+    del.textContent='✕'; del.style.cssText='position:absolute;top:4px;right:6px;font-size:10px;color:#78716C';
+    d.style.position='relative'; d.appendChild(del);
+    del.onclick=e=>{e.stopPropagation();mine.splice(i,1);store.set('constructa_parts',JSON.stringify(mine));renderMine();};
+    g.appendChild(d);
+  });
+}
+
+/* ---------- STL import ---------- */
+function parseSTL(buffer){
+  const dv=new DataView(buffer);
+  const isASCII=(()=>{ // heuristic: "solid" header and no plausible binary count
+    const head=new TextDecoder().decode(new Uint8Array(buffer,0,Math.min(80,buffer.byteLength)));
+    if(!head.startsWith('solid'))return false;
+    const ntri=dv.getUint32(80,true);
+    return 84+ntri*50!==buffer.byteLength;
+  })();
+  const tris=[];
+  if(isASCII){
+    const txt=new TextDecoder().decode(buffer);
+    const re=/vertex\s+([-\d.eE+]+)\s+([-\d.eE+]+)\s+([-\d.eE+]+)/g;
+    let m,v=[];
+    while((m=re.exec(txt))){
+      v.push([parseFloat(m[1]),parseFloat(m[2]),parseFloat(m[3])]);
+      if(v.length===3){tris.push(v);v=[];}
+    }
+  }else{
+    const n=dv.getUint32(80,true);
+    let off=84;
+    for(let i=0;i<n&&off+50<=buffer.byteLength;i++,off+=50){
+      const a=[dv.getFloat32(off+12,true),dv.getFloat32(off+16,true),dv.getFloat32(off+20,true)];
+      const b=[dv.getFloat32(off+24,true),dv.getFloat32(off+28,true),dv.getFloat32(off+32,true)];
+      const c=[dv.getFloat32(off+36,true),dv.getFloat32(off+40,true),dv.getFloat32(off+44,true)];
+      tris.push([a,b,c]);
+    }
+  }
+  if(!tris.length)throw new Error('STL পড়া যায়নি');
+  // build mesh with dedup (simple)
+  const verts=[],faces=[];
+  const map=new Map();
+  const key=p=>p.map(x=>Math.round(x*1000)).join(',');
+  for(const t of tris){
+    const f=t.map(p=>{
+      const k=key(p);
+      if(map.has(k))return map.get(k);
+      const i=verts.length; verts.push(p); map.set(k,i); return i;
+    });
+    faces.push(f);
+  }
+  // center & normalize to ~18cm
+  let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  for(const p of verts)for(let i=0;i<3;i++){mn[i]=Math.min(mn[i],p[i]);mx[i]=Math.max(mx[i],p[i]);}
+  const c=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2];
+  const size=[mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]];
+  const s=18/Math.max(size[0],size[1],size[2],1e-6);
+  const v2=verts.map(p=>[(p[0]-c[0])*s,-(p[2]-c[2])*s,(p[1]-c[1])*s]); // STL Z-up → Y-up
+  return {mesh:E.mesh.Mesh?E.mesh.Mesh(v2,faces,true):{verts:v2,faces,closed:true},
+          size:[size[0]*s,size[2]*s,size[1]*s]};
+}
+function handleSTLFile(file){
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const {mesh,size}=parseSTL(rd.result);
+      const key='stl_'+Date.now();
+      stlCache[key]=mesh;
+      stlBase[key]=size.slice();
+      const o=addObject({mesh,size,color:'#57534E',name:file.name.replace(/\.stl$/i,'').slice(0,18)},[0,0,0]);
+      o.customMesh=key;
+      placeOnGround(o);
+      select(o); pushHistory(); frameAll();
+      toast('STL ইমপোর্ট হয়েছে ('+mesh.faces.length+' ফেস)');
+    }catch(err){toast('STL সমস্যা: '+err.message,'err');}
+  };
+  rd.readAsArrayBuffer(file);
+}
+$('dropImport').onclick=()=>$('fileSTL').click();
+$('fileSTL').onchange=e=>{if(e.target.files[0])handleSTLFile(e.target.files[0]);e.target.value='';};
+['dragover','dragenter'].forEach(ev=>$('dropImport').addEventListener(ev,e=>{e.preventDefault();$('dropImport').classList.add('over');}));
+['dragleave','drop'].forEach(ev=>$('dropImport').addEventListener(ev,e=>{e.preventDefault();$('dropImport').classList.remove('over');}));
+$('dropImport').addEventListener('drop',e=>{
+  const f=e.dataTransfer.files[0];
+  if(f&&/\.stl$/i.test(f.name))handleSTLFile(f);
+  else toast('শুধু STL ফাইল সমর্থিত','err');
+});
+window.addEventListener('dragover',e=>e.preventDefault());
+window.addEventListener('drop',e=>{
+  e.preventDefault();
+  const f=e.dataTransfer&&e.dataTransfer.files[0];
+  if(f&&/\.stl$/i.test(f.name))handleSTLFile(f);
+});
+
+/* ---------- camera & interaction ---------- */
+const binder=E.bindOrbit(canvas,cam,{
+  onChange(){render();},
+  onPick(x,y){
+    const r=renderInfo;
+    if(!r)return null;
+    return E.pick(scene,cam,x,y,canvas.clientWidth,canvas.clientHeight,r.projPt);
+  },
+  onSelect(obj){select(obj);},
+  onDragStart(obj,x,y,e){
+    select(obj);
+    dragObj=obj;
+    // default: rigid rotation about the camera — apparent size NEVER changes
+    // Shift: slide on the ground plane
+    dragGround=!!(e&&e.shiftKey);
+    dragP0=obj.pos.slice();
+    if(dragGround){
+      dragStart=E.cam.rayPlaneY(cam,x,y,canvas.clientWidth,canvas.clientHeight,dragP0[1]);
+    }else{
+      dragR=Math.hypot(dragP0[0]-camAxesEye()[0],dragP0[1]-camAxesEye()[1],dragP0[2]-camAxesEye()[2]);
+      dragStart=raySphere(x,y,dragR);
+    }
+    return true;
+  },
+  onDragMove(x,y){
+    if(!dragObj||!dragStart)return;
+    if(dragGround){
+      const p=E.cam.rayPlaneY(cam,x,y,canvas.clientWidth,canvas.clientHeight,dragP0[1]);
+      if(!p)return;
+      dragObj.pos[0]=dragP0[0]+(p[0]-dragStart[0]);
+      dragObj.pos[2]=dragP0[2]+(p[2]-dragStart[2]);
+      dragObj.pos[1]=dragP0[1];
+    }else{
+      const p=raySphere(x,y,dragR);
+      const np=rotAboutEye(dragStart,p,dragP0);
+      dragObj.pos[0]=np[0];
+      dragObj.pos[1]=Math.max(dragObj.size[1]*0.5,np[1]);
+      dragObj.pos[2]=np[2];
+    }
+    syncProps();
+  },
+  onDragEnd(){
+    if(dragObj){
+      // snap on release — smooth while dragging, tidy result
+      if(snapOn){
+        dragObj.pos[0]=Math.round(dragObj.pos[0]/2.5)*2.5;
+        dragObj.pos[2]=Math.round(dragObj.pos[2]/2.5)*2.5;
+      }
+      // height settles back smoothly — drag moves laterally, height is deliberate (↑⬇)
+      if(!dragGround&&Math.abs(dragObj.pos[1]-dragP0[1])>0.05){
+        settle={obj:dragObj,y0:dragObj.pos[1],y1:dragP0[1],t0:performance.now()};
+      }else{
+        pushHistory();
+      }
+      E.sfx.click();
+    }
+    dragObj=null;
+  }
+});
+let dragObj=null, dragStart=null, dragP0=null, dragR=30, dragGround=false, renderInfo=null, settle=null;
+function camAxesEye(){return E.cam.camAxes(cam).eye;}
+function raySphere(x,y,R){
+  const {eye,dir}=E.cam.screenRay(cam,x,y,canvas.clientWidth,canvas.clientHeight);
+  return E.V.add(eye,E.V.mul(dir,R));
+}
+/* rotate (P0-eye) from dir(s0) to dir(p): rigid motion about the camera */
+function rotAboutEye(s0,p,P0){
+  const eye=camAxesEye();
+  const a=E.V.norm(E.V.sub(s0,eye)), b=E.V.norm(E.V.sub(p,eye));
+  const v=E.V.sub(P0,eye);
+  const axis=E.V.cross(a,b);
+  const s=E.V.len(axis), c=Math.max(-1,Math.min(1,E.V.dot(a,b)));
+  if(s<1e-8)return P0.slice();
+  const k=E.V.mul(axis,1/s);
+  const kv=E.V.cross(k,v), kvd=E.V.dot(k,v);
+  const rot=E.V.add(E.V.add(E.V.mul(v,c),E.V.mul(kv,s)),E.V.mul(k,kvd*(1-c)));
+  return E.V.add(eye,rot);
+}
+
+function frameAll(){
+  binder.frame(scene,canvas.clientWidth,canvas.clientHeight);
+  cam.pitch=Math.min(cam.pitch,0.6);
+  render();
+}
+function render(){
+  if(settle){
+    if(!scene.objects.includes(settle.obj)){settle=null;}
+    else{
+      const u=Math.min(1,(performance.now()-settle.t0)/190);
+      const e=u<0.5?2*u*u:1-Math.pow(-2*u+2,2)/2;
+      settle.obj.pos[1]=settle.y0+(settle.y1-settle.y0)*e;
+      if(u>=1){settle=null;pushHistory();}
+      else if(settle.obj===sel)syncProps();
+    }
+  }
+  const W=canvas.clientWidth,H=canvas.clientHeight;
+  renderInfo=E.render(ctx,W,H,cam,scene);
+  positionSelToolbar();
+}
+const ctx=canvas.getContext('2d');
+
+/* view presets */
+$('segView').addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b)return;
+  $('segView').querySelectorAll('button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  const v=b.dataset.view;
+  if(v==='top'){cam.yaw=0;cam.pitch=1.45;}
+  else if(v==='front'){cam.yaw=0;cam.pitch=0.06;}
+  else{cam.yaw=0.72;cam.pitch=0.52;}
+  render();
+});
+
+/* tool rail */
+$('toolSelect').onclick=function(){this.classList.toggle('on');};
+$('toolGrid').onclick=function(){
+  snapOn=!snapOn; this.classList.toggle('on',snapOn);
+  toast('গ্রিড স্ন্যাপ '+(snapOn?'চালু':'বন্ধ'));
+};
+$('toolAxes').onclick=function(){scene.axes=!scene.axes;this.classList.toggle('on',scene.axes);render();};
+$('toolFrame').onclick=frameAll;
+
+/* keyboard */
+window.addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT')return;
+  if(e.key==='f'||e.key==='F')frameAll();
+  if(e.key==='Delete'||e.key==='Backspace')$('btnDel').click();
+  if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();e.shiftKey?redo():undo();}
+  if((e.ctrlKey||e.metaKey)&&e.key==='y'){e.preventDefault();redo();}
+});
+
+/* top actions */
+$('btnUndo').onclick=undo;
+$('btnRedo').onclick=redo;
+$('btnSave').onclick=()=>{
+  store.set('constructa_project',snapshot());
+  // offer save current selection group as "my part"
+  if(sel){
+    const mine=JSON.parse(store.get('constructa_parts')||'[]');
+    mine.push({name:sel.name,thumb:'box',objs:scene.objects.map(o=>({
+      name:o.name,kind:kindOf(o),size:o.size.slice(),color:o.color,pos:o.pos.slice(),rot:o.rot.slice()
+    }))});
+    store.set('constructa_parts',JSON.stringify(mine.slice(-12)));
+    renderMine();
+  }
+  toast('প্রজেক্ট সেভ হয়েছে');
+};
+$('btnExport').onclick=()=>{
+  const blob=new Blob([snapshot()],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='constructa-project.json'; a.click();
+  toast('এক্সপোর্ট হয়েছে');
+};
+$('btnImportJson').onclick=()=>{
+  const inp=document.createElement('input');
+  inp.type='file'; inp.accept='.json';
+  inp.onchange=()=>{
+    const f=inp.files[0]; if(!f)return;
+    const rd=new FileReader();
+    rd.onload=()=>{
+      try{restore(rd.result);pushHistory();toast('ইমপোর্ট হয়েছে');}
+      catch(err){toast('ফাইল ঠিক নেই','err');}
+    };
+    rd.readAsText(f);
+  };
+  inp.click();
+};
+$('btnHelp').onclick=()=>$('helpModal').classList.add('show');
+$('btnHelpClose').onclick=()=>$('helpModal').classList.remove('show');
+$('btnClearAll').onclick=()=>{
+  if(!confirm('দৃশ্যের সব অবজেক্ট মুছে দেব?'))return;
+  scene.objects=[];select(null);pushHistory();
+  $('helpModal').classList.remove('show');
+};
+
+/* hide hint after while */
+setTimeout(()=>{const h=$('vpHint');if(h)h.style.opacity='0';},9000);
+
+/* resize + continuous render */
+new ResizeObserver(()=>render()).observe(viewport);
+E.loop(()=>render());
+
+/* ---------- init ---------- */
+renderPalette();
+renderMine();
+// start with diffbot
+STARTERS['st-diffbot']();
+select(scene.objects[0]);
+pushHistory();
+frameAll();
+if(!store.get('constructa_tour')){
+  $('helpModal').classList.add('show');
+  store.set('constructa_tour','1');
+}
+})();
+
+</script>
+</body>
+</html>
