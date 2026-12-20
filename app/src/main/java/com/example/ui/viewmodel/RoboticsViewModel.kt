@@ -7,6 +7,7 @@ import com.example.data.RoboticsRepository
 import com.example.data.content.allLessons
 import com.example.data.content.codeSnippetsCatalog
 import com.example.data.content.componentCatalog
+import com.example.data.content.openSourceResources
 import com.example.data.content.projectBlueprints
 import com.example.data.content.quizQuestions
 import com.example.data.local.RoboticsDatabase
@@ -41,8 +42,9 @@ class RoboticsViewModel(application: Application) : AndroidViewModel(application
   val snippets = codeSnippetsCatalog
   val projects = projectBlueprints
   val allQuizQuestions = quizQuestions
+  val openSources = openSourceResources
 
-  private val _selectedSimulator = MutableStateFlow(SimulatorType.CIRCUIT)
+  private val _selectedSimulator = MutableStateFlow(SimulatorType.WORKBENCH)
   val selectedSimulator: StateFlow<SimulatorType> = _selectedSimulator.asStateFlow()
 
   private val _selectedTrackFilter = MutableStateFlow<RoboticsTrack?>(null)

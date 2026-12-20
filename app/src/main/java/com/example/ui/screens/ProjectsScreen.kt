@@ -80,7 +80,7 @@ fun ProjectsScreen(
           Column(modifier = Modifier.weight(1f)) {
             Text("রোবোটিক্স মাস্টার কুইজ", style = MaterialTheme.typography.titleMedium)
             Text(
-              "সেরা স্কোর: $quizBestTotal / 16 • ৪টি স্তরে ব্যাখ্যাসহ পরীক্ষা",
+              "সেরা স্কোর: $quizBestTotal / 24 • ৬টি স্তরে ব্যাখ্যাসহ পরীক্ষা",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

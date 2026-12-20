@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AddCircleOutline
+import androidx.compose.material.icons.rounded.ClearAll
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
@@ -23,6 +25,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,6 +80,7 @@ fun RobotArenaSimulator(modifier: Modifier = Modifier) {
   var irRight by remember { mutableStateOf(false) }
 
   var lineT by remember { mutableFloatStateOf(0f) }
+  var robotSpeed by remember { mutableFloatStateOf(1.0f) }
   var draggingObstacleIdx by remember { mutableIntStateOf(-1) }
 
   val obstacles = remember {
@@ -138,15 +142,15 @@ fun RobotArenaSimulator(modifier: Modifier = Modifier) {
             leftPwm = if (turnDir < 0) -120 else 170
             rightPwm = if (turnDir < 0) 170 else -120
           } else {
-            val speed = 0.20f
+            val speed = 0.20f * robotSpeed
             robotX = (robotX + cos(robotAngle) * speed * dt).coerceIn(0.08f, 0.92f)
             robotY = (robotY + sin(robotAngle) * speed * dt).coerceIn(0.08f, 0.92f)
-            leftPwm = 185
-            rightPwm = 185
+            leftPwm = (185 * robotSpeed).toInt().coerceIn(60, 255)
+            rightPwm = (185 * robotSpeed).toInt().coerceIn(60, 255)
           }
         } else {
           // Oval Line Follower Track simulation
-          lineT = (lineT + dt * 0.65f) % (2f * Math.PI.toFloat())
+          lineT = (lineT + dt * 0.65f * robotSpeed) % (2f * Math.PI.toFloat())
           val cx = 0.5f
           val cy = 0.5f
           val rx = 0.34f
@@ -367,6 +371,46 @@ fun RobotArenaSimulator(modifier: Modifier = Modifier) {
         Icon(Icons.Rounded.Refresh, null)
         Spacer(modifier = Modifier.width(6.dp))
         Text("রিসেট")
+      }
+    }
+
+    // Robot Speed & Obstacle Builder Controls
+    Surface(
+      color = MaterialTheme.colorScheme.surfaceContainer,
+      shape = RoundedCornerShape(16.dp),
+      border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+      modifier = Modifier.fillMaxWidth(),
+    ) {
+      Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+          Text("রোবটের গতি (Speed)", style = MaterialTheme.typography.labelLarge)
+          Text("${String.format(java.util.Locale.US, "%.1f", robotSpeed)}×", fontFamily = JetBrainsMono, color = CyanElectric)
+        }
+        Slider(value = robotSpeed, onValueChange = { robotSpeed = it }, valueRange = 0.4f..2.0f)
+        if (mode == 0) {
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(
+              onClick = {
+                val ox = 0.25f + (obstacles.size * 0.19f) % 0.58f
+                val oy = 0.22f + (obstacles.size * 0.23f) % 0.58f
+                obstacles.add(Obstacle(ox, oy, 0.065f))
+              },
+              modifier = Modifier.weight(1f).testTag("arena_add_obstacle"),
+            ) {
+              Icon(Icons.Rounded.AddCircleOutline, null)
+              Spacer(modifier = Modifier.width(4.dp))
+              Text("বাধা যোগ")
+            }
+            OutlinedButton(
+              onClick = { obstacles.clear() },
+              modifier = Modifier.weight(1f).testTag("arena_clear_obstacles"),
+            ) {
+              Icon(Icons.Rounded.ClearAll, null)
+              Spacer(modifier = Modifier.width(4.dp))
+              Text("বাধা মুছুন")
+            }
+          }
+        }
       }
     }
   }

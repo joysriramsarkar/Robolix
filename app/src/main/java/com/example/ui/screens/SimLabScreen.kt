@@ -23,6 +23,7 @@ import com.example.ui.simulators.LogicGateSimulator
 import com.example.ui.simulators.PidOscilloscopeSimulator
 import com.example.ui.simulators.RobotArenaSimulator
 import com.example.ui.simulators.RobotArmSimulator
+import com.example.ui.simulators.WorkbenchSimulator
 
 @Composable
 fun SimLabScreen(
@@ -63,6 +64,7 @@ fun SimLabScreen(
     ) {
       item(key = selectedSimulator.id) {
         when (selectedSimulator) {
+          SimulatorType.WORKBENCH -> WorkbenchSimulator()
           SimulatorType.CIRCUIT -> CircuitSimulator()
           SimulatorType.ARENA -> RobotArenaSimulator()
           SimulatorType.ROBOT_ARM -> RobotArmSimulator()

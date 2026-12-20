@@ -42,6 +42,20 @@ enum class RoboticsTrack(
     level = DifficultyLevel.PRO,
     badgeBn = "স্তর ৪",
   ),
+  HARDWARE_POWER(
+    id = "hardware",
+    titleBn = "পাওয়ার, মেকানিক্স ও PCB",
+    subtitleBn = "LiPo ব্যাটারি, টর্ক/গিয়ার, 3D CAD, সোল্ডারিং ও KiCad",
+    level = DifficultyLevel.ADVANCED,
+    badgeBn = "স্তর ৫",
+  ),
+  OPEN_SOURCE_PRO(
+    id = "opensource",
+    titleBn = "ওপেন-সোর্স ও রিয়্যাল বিল্ড",
+    subtitleBn = "PlatformIO, Gazebo, Nav2, MoveIt 2 ও ডিবাগিং",
+    level = DifficultyLevel.PRO,
+    badgeBn = "স্তর ৬",
+  ),
 }
 
 enum class SimulatorType(
@@ -51,6 +65,13 @@ enum class SimulatorType(
   val subtitleBn: String,
   val tagBn: String,
 ) {
+  WORKBENCH(
+    id = "workbench",
+    titleBn = "মডুলার রোবট ওয়ার্কবেঞ্চ",
+    shortBn = "ওয়ার্কবেঞ্চ",
+    subtitleBn = "যেকোনো কম্পোনেন্ট যোগ করে তার যুক্ত করুন ও লাইভ চালান",
+    tagBn = "সব যুক্ত করুন",
+  ),
   CIRCUIT(
     id = "circuit",
     titleBn = "সার্কিট ও ওহম'স ল ল্যাব",
@@ -185,3 +206,14 @@ data class UserStats(
         else -> 150
       }
 }
+
+data class OpenSourceResource(
+  val id: String,
+  val name: String,
+  val categoryBn: String,
+  val license: String,
+  val level: DifficultyLevel,
+  val descriptionBn: String,
+  val whenToUseBn: String,
+  val url: String,
+)

@@ -192,8 +192,8 @@ fun HomeScreen(
       Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         SectionHeader(
           titleBn = "ইন্টারঅ্যাক্টিভ সিমুলেশন ল্যাব",
-          actionTextBn = "সব খুলুন",
-          onAction = { onOpenSimulator(SimulatorType.CIRCUIT) },
+          actionTextBn = "ওয়ার্কবেঞ্চ",
+          onAction = { onOpenSimulator(SimulatorType.WORKBENCH) },
         )
         LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
           items(SimulatorType.entries) { sim ->
@@ -233,10 +233,10 @@ fun HomeScreen(
       }
     }
 
-    // 4-Level Roadmap
+    // 6-Level Roadmap
     item {
       SectionHeader(
-        titleBn = "৪-স্তরের রোডম্যাপ (শুরু → প্রো)",
+        titleBn = "৬-স্তরের রোডম্যাপ (০ → আসল রোবট)",
       )
     }
 
@@ -251,6 +251,8 @@ fun HomeScreen(
           RoboticsTrack.SENSORS -> R.drawable.img_track_sensors
           RoboticsTrack.CODING -> R.drawable.img_hero_robotics
           RoboticsTrack.ADVANCED_ROBOTICS -> R.drawable.img_track_advanced
+          RoboticsTrack.HARDWARE_POWER -> R.drawable.img_track_electronics
+          RoboticsTrack.OPEN_SOURCE_PRO -> R.drawable.img_track_advanced
         }
 
       Surface(
@@ -338,7 +340,7 @@ fun HomeScreen(
           Column(modifier = Modifier.weight(1f)) {
             Text("কুইজ চ্যালেঞ্জ ও স্কিল টেস্ট", style = MaterialTheme.typography.titleMedium)
             Text(
-              "১৬টি ব্যাখ্যাসহ প্রশ্ন সমাধান করে XP ও মাস্টার ব্যাজ জিতুন",
+              "২৪টি ব্যাখ্যাসহ প্রশ্ন সমাধান করে XP ও মাস্টার ব্যাজ জিতুন",
               style = MaterialTheme.typography.bodySmall,
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -352,6 +354,7 @@ fun HomeScreen(
 
 private fun simVisual(type: SimulatorType): Pair<ImageVector, Color> =
   when (type) {
+    SimulatorType.WORKBENCH -> Icons.Rounded.PrecisionManufacturing to CyanElectric
     SimulatorType.CIRCUIT -> Icons.Rounded.Bolt to AmberCopper
     SimulatorType.ARENA -> Icons.Rounded.Radar to EmeraldSignal
     SimulatorType.ROBOT_ARM -> Icons.Rounded.PrecisionManufacturing to CyanElectric

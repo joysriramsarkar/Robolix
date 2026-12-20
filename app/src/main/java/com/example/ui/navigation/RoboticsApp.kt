@@ -213,6 +213,7 @@ fun RoboticsApp(viewModel: RoboticsViewModel = viewModel()) {
               ToolkitScreen(
                 components = viewModel.components,
                 snippets = viewModel.snippets,
+                openSources = viewModel.openSources,
                 bookmarkedIds = stats.bookmarkedSnippetIds,
                 onToggleBookmark = { viewModel.toggleSnippetBookmark(it) },
               )

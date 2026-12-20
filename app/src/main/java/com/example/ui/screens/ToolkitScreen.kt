@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import android.content.Intent
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
@@ -26,13 +28,16 @@ import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material.icons.rounded.OpenInNew
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,6 +51,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -53,7 +59,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.model.CodeSnippetItem
 import com.example.model.ComponentInfo
+import com.example.model.OpenSourceResource
 import com.example.ui.components.CodeBlockCard
+import com.example.ui.components.DifficultyBadge
 import com.example.ui.components.TelemetryMetricCard
 import com.example.ui.theme.AmberCopper
 import com.example.ui.theme.CyanElectric
@@ -84,19 +92,20 @@ private val e12Standards = listOf(10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82
 fun ToolkitScreen(
   components: List<ComponentInfo>,
   snippets: List<CodeSnippetItem>,
+  openSources: List<OpenSourceResource>,
   bookmarkedIds: Set<String>,
   onToggleBookmark: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   var selectedTab by remember { mutableIntStateOf(0) }
-  val tabs = listOf("ক্যালকুলেটর", "পিনআউট", "কোড ল্যাব")
+  val tabs = listOf("ক্যালকুলেটর", "পিনআউট", "কোড ল্যাব", "ওপেন সোর্স")
 
   Column(modifier = modifier.fillMaxSize()) {
     Column(modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
       Text("ইঞ্জিনিয়ারিং টুলকিট", style = MaterialTheme.typography.headlineMedium)
       Spacer(modifier = Modifier.height(8.dp))
     }
-    TabRow(selectedTabIndex = selectedTab) {
+    ScrollableTabRow(selectedTabIndex = selectedTab, edgePadding = 12.dp) {
       tabs.forEachIndexed { idx, title ->
         Tab(
           selected = selectedTab == idx,
@@ -111,6 +120,7 @@ fun ToolkitScreen(
       0 -> CalculatorsTabContent()
       1 -> PinoutsTabContent(components)
       2 -> CodeLabTabContent(snippets, bookmarkedIds, onToggleBookmark)
+      3 -> OpenSourceTabContent(openSources)
     }
   }
 }
@@ -255,6 +265,66 @@ private fun CalculatorsTabContent() {
             CyanElectric,
             Modifier.fillMaxWidth(),
           )
+        }
+      }
+    }
+
+    // Motor Torque & Gear Ratio Calculator
+    item {
+      var motorRpmText by remember { mutableStateOf("300") }
+      var motorTorqueText by remember { mutableStateOf("1.5") }
+      var gearRatioText by remember { mutableStateOf("3") }
+      val mRpm = motorRpmText.toFloatOrNull() ?: 300f
+      val mTorque = motorTorqueText.toFloatOrNull() ?: 1.5f
+      val ratio = (gearRatioText.toFloatOrNull() ?: 1f).coerceAtLeast(0.1f)
+      val outRpm = mRpm / ratio
+      val outTorque = mTorque * ratio * 0.85f // 85% gearbox efficiency
+
+      Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+      ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+          Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Rounded.Settings, null, tint = CyanElectric, modifier = Modifier.size(20.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text("মোটর টর্ক ও গিয়ার রেশিও", style = MaterialTheme.typography.titleMedium)
+          }
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NumField("মোটর RPM", motorRpmText, Modifier.weight(1f)) { motorRpmText = it }
+            NumField("টর্ক (kg·cm)", motorTorqueText, Modifier.weight(1f)) { motorTorqueText = it }
+            NumField("গিয়ার রেশিও", gearRatioText, Modifier.weight(1f)) { gearRatioText = it }
+          }
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TelemetryMetricCard("আউটপুট গতি", "${outRpm.toInt()} RPM", AmberCopper, Modifier.weight(1f))
+            TelemetryMetricCard("আউটপুট টর্ক", "${String.format(Locale.US, "%.2f", outTorque)} kg·cm", EmeraldSignal, Modifier.weight(1f))
+          }
+        }
+      }
+    }
+
+    // Ultrasonic Pulse-to-Distance Converter
+    item {
+      var pulseUsText by remember { mutableStateOf("1450") }
+      val us = pulseUsText.toFloatOrNull() ?: 0f
+      val distCm = (us * 0.0343f) / 2f
+      val distIn = distCm / 2.54f
+
+      Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+      ) {
+        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+          Text("আল্ট্রাসনিক পালস → দূরত্ব কনভার্টার", style = MaterialTheme.typography.titleMedium)
+          NumField("Echo পালস সময় (µs)", pulseUsText, Modifier.fillMaxWidth()) { pulseUsText = it }
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TelemetryMetricCard("সেন্টিমিটার", "${String.format(Locale.US, "%.1f", distCm)} cm", CyanElectric, Modifier.weight(1f))
+            TelemetryMetricCard("ইঞ্চি", "${String.format(Locale.US, "%.1f", distIn)} in", AmberCopper, Modifier.weight(1f))
+          }
         }
       }
     }
@@ -420,6 +490,90 @@ private fun CodeLabTabContent(
           isBookmarked = bookmarkedIds.contains(sn.id),
           onToggleBookmark = { onToggleBookmark(sn.id) },
         )
+      }
+    }
+  }
+}
+
+@Composable
+private fun OpenSourceTabContent(resources: List<OpenSourceResource>) {
+  val context = LocalContext.current
+  var selectedCategory by remember { mutableStateOf<String?>(null) }
+  val categories = remember(resources) { resources.map { it.categoryBn }.distinct() }
+  val shown =
+    remember(resources, selectedCategory) {
+      if (selectedCategory == null) resources else resources.filter { it.categoryBn == selectedCategory }
+    }
+
+  LazyColumn(
+    modifier = Modifier.fillMaxSize(),
+    contentPadding = PaddingValues(16.dp),
+    verticalArrangement = Arrangement.spacedBy(12.dp),
+  ) {
+    item {
+      Text(
+        "বিশ্বের সেরা ওপেন-সোর্স রোবোটিক্স টুল, ফ্রেমওয়ার্ক, সিমুলেটর ও বিনামূল্যের বই:",
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Spacer(modifier = Modifier.height(8.dp))
+      Row(
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        FilterChip(
+          selected = selectedCategory == null,
+          onClick = { selectedCategory = null },
+          label = { Text("সব (${resources.size})") },
+        )
+        categories.forEach { cat ->
+          FilterChip(
+            selected = selectedCategory == cat,
+            onClick = { selectedCategory = cat },
+            label = { Text(cat) },
+          )
+        }
+      }
+    }
+
+    items(shown, key = { it.id }) { res ->
+      Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(18.dp),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth().testTag("os_res_${res.id}"),
+      ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            DifficultyBadge(res.level)
+            Text(res.license, fontFamily = JetBrainsMono, fontSize = 11.sp, color = EmeraldSignal)
+          }
+          Text(res.name, style = MaterialTheme.typography.titleMedium, color = CyanElectric)
+          Text(res.categoryBn, style = MaterialTheme.typography.labelMedium, color = AmberCopper)
+          Text(res.descriptionBn, style = MaterialTheme.typography.bodyMedium)
+          Text(
+            "কখন ব্যবহার করবেন: ${res.whenToUseBn}",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          Spacer(modifier = Modifier.height(2.dp))
+          OutlinedButton(
+            onClick = {
+              runCatching {
+                context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(res.url)))
+              }
+            },
+            modifier = Modifier.fillMaxWidth().testTag("os_open_${res.id}"),
+          ) {
+            Icon(Icons.Rounded.OpenInNew, null, modifier = Modifier.size(18.dp))
+            Spacer(modifier = Modifier.width(6.dp))
+            Text("অফিসিয়াল ওপেন-সোর্স পেজ খুলুন")
+          }
+        }
       }
     }
   }

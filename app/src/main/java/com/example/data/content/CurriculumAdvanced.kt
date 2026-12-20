@@ -280,4 +280,4 @@ val codingAndAdvancedLessons: List<Lesson> =
     ),
   )
 
-val allLessons: List<Lesson> = basicAndSensorLessons + codingAndAdvancedLessons
+val allLessons: List<Lesson> = basicAndSensorLessons + codingAndAdvancedLessons + extendedLessons
